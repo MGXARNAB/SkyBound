@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>SkyBound — Liquid Glass Weather</title>
+
+  <!-- Preconnect to Open-Meteo & Google Fonts for faster initial load -->
+  <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
+  <link rel="preconnect" href="https://geocoding-api.open-meteo.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body data-theme="warm">
+  <!-- Hardware-Accelerated Ambient Sky Refraction Orbs -->
+  <div class="sky-ambient" aria-hidden="true">
+    <div class="sky-orb sky-orb-1"></div>
+    <div class="sky-orb sky-orb-2"></div>
+  </div>
+
+  <!-- Main Vertical Mobile-First Container -->
+  <main class="app-shell">
+
+    <!-- Compact Liquid Glass Control Bar -->
+    <header class="topbar">
+      <button id="city-btn" type="button" class="liquid-pill city-trigger" title="Search City">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        <span id="city-name-label">San Francisco</span>
+      </button>
+
+      <button id="gps-btn" type="button" class="liquid-pill icon-btn" title="Use Current Location" aria-label="Use Current Location">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+        </svg>
+      </button>
+
+      <button id="unit-btn" type="button" class="liquid-pill icon-btn" title="Switch °C / °F" aria-label="Switch Temperature Unit">
+        °C
+      </button>
+
+      <button id="refresh-btn" type="button" class="liquid-pill icon-btn" title="Refresh Live Weather" aria-label="Refresh Weather">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+          <path d="M16 16h5v5"/>
+        </svg>
+      </button>
+
+      <button id="info-btn" type="button" class="liquid-pill icon-btn info-btn-serif" title="About Me" aria-label="About Me" aria-haspopup="dialog" aria-expanded="false">
+        i
+      </button>
+
+      <!-- Instant Search Autocomplete Popover -->
+      <div id="search-popover" class="search-popover">
+        <div class="search-input-row">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input id="search-input" type="text" placeholder="Search any city…" autocomplete="off" />
+        </div>
+        <div id="search-results" class="search-results"></div>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         1. HERO SECTION (Giant Temp Left, Fair + Low/High Right, 3D Emblem Center)
+         ====================================================================== -->
+    <section class="hero-section">
+      <div class="hero-top-row">
+        <h1 id="hero-temp" class="hero-temp">28°C</h1>
+        <div class="hero-right-meta">
+          <div id="hero-condition" class="hero-condition">Fair</div>
+          <div class="hero-hl">
+            <span><span class="arrow-down">↓</span><span id="hero-low">20°</span></span>
+            <span><span class="arrow-up">↑</span><span id="hero-high">29°</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="hero-emblem" class="hero-emblem-wrap">
+        <!-- Volumetric 3D SVG Weather Emblem injected via JS -->
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         2. HOURLY FORECAST CARD
+         ====================================================================== -->
+    <section class="liquid-card" aria-label="Hourly forecast">
+      <h2 class="card-title">Hourly forecast</h2>
+      <div class="hourly-scroll">
+        <div id="hourly-track" class="hourly-track">
+          <div id="hourly-items" class="hourly-items"></div>
+          <div class="hourly-curve-wrap">
+            <svg id="hourly-curve-svg" width="100%" height="32" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. MULTI-DAY FORECAST CARD (3 Days Default -> Expandable to 7 Days)
+         ====================================================================== -->
+    <section class="liquid-card" aria-label="Multi-day forecast">
+      <h2 class="card-title">Multi-day forecast</h2>
+      <div id="multiday-list" class="multiday-list"></div>
+      <div style="text-align: center;">
+        <button id="multiday-toggle-btn" type="button" class="show-more-btn">
+          <span id="multiday-toggle-text">Show more</span>
+          <svg id="multiday-toggle-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         4. 8-CARD BENTO METRICS GRID (2x4 Layout Matching Screenshot)
+         ====================================================================== -->
+    <section class="bento-grid">
+
+      <!-- Card 1: Feels like -->
+      <article class="liquid-card bento-card">
+        <div>
+          <div class="bento-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>
+            </svg>
+            <span>Feels like</span>
+          </div>
+          <div id="val-feels" class="bento-value">30°C</div>
+          <div id="sub-feels" class="bento-sub">Δ +2°</div>
+        </div>
+        <div class="metric-bar-track spectrum-thermal">
+          <div id="dot-actual-temp" class="metric-marker-dot secondary" style="left: 52%;"></div>
+          <div id="dot-feels-temp" class="metric-marker-dot" style="left: 58%;"></div>
+        </div>
+      </article>
+
+      <!-- Card 2: UV index -->
+      <article class="liquid-card bento-card">
+        <div>
+          <div class="bento-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+            </svg>
+            <span>UV index</span>
+          </div>
+          <div id="val-uv" class="bento-value">5</div>
+          <div id="sub-uv" class="bento-sub">High</div>
+        </div>
+        <div class="metric-bar-track">
+          <div id="fill-uv" class="metric-bar-fill" style="width: 45%; background: var(--accent-terracotta);"></div>
+        </div>
+      </article>
+
+      <!-- Card 3: Humidity -->
+      <article class="liquid-card bento-card">
+        <div>
+          <div class="bento-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+            <span>Humidity</span>
+          </div>
+          <div id="val-humidity" class="bento-value">53%</div>
+        </div>
+        <div class="metric-bar-track">
+          <div id="fill-humidity" class="metric-bar-fill" style="width: 53%; background: var(--accent-ice);"></div>
+        </div>
+      </article>
+
+      <!-- Card 4: Wind -->
+      <article class="liquid-card bento-card">
+        <div>
+          <div class="bento-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
+            </svg>
+            <span>Wind</span>
+          </div>
+          <div id="val-wind" class="bento-value-sm">5 km/h</div>
+          <div id="sub-wind" class="bento-sub">WNW</div>
+        </div>
+        <div class="wind-compass-wrap">
+          <svg width="68" height="68" viewBox="0 0 72 72">
+            <circle cx="36" cy="36" r="31" fill="none" stroke="currentColor" stroke-opacity="0.38" stroke-width="1.5"/>
+            <!-- Cardinal Ticks -->
+            <line x1="36" y1="5" x2="36" y2="10" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5"/>
+            <line x1="67" y1="36" x2="62" y2="36" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5"/>
+            <line x1="36" y1="67" x2="36" y2="62" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5"/>
+            <line x1="5" y1="36" x2="10" y2="36" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5"/>
+            <g id="wind-compass-arrow" style="transform: rotate(292deg); transform-origin: 36px 36px; transition: transform 0.5s ease;">
+              <line x1="36" y1="54" x2="36" y2="17" stroke="currentColor" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/>
+              <polygon points="36,13 32,24 36,21 40,24" fill="var(--accent-terracotta)"/>
+              <circle cx="36" cy="36" r="2.5" fill="var(--accent-terracotta)"/>
+            </g>
+          </svg>
+        </div>
+      </article>
+
+      <!-- Card 5: Pressure -->
+      <article class="liquid-card bento-card">
+        <div>
+          <div class="bento-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v6"/><path d="m9 6 3 3 3-3"/><path d="M12 21v-6"/><path d="m9 18 3-3 3 3"/><line x1="4" y1="12" x2="20" y2="12"/>
+            </svg>
+            <span>Pressure</span>
+          </div>
+          <div id="val-pressure" class="bento-value">1015</div>
+          <div id="sub-pressure" class="bento-sub">hPa · Normal</div>
+        </div>
+        <div class="metric-bar-track spectrum-pressure">
+          <div id="dot-pressure" class="metric-marker-dot" style="left: 55%;"></div>
+        </div>
+      </article>
+
+      <!-- Card 6: Visibility -->
+      <article class="liquid-card bento-card">
+        <div>
+          <div class="bento-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+            <span>Visibility</span>
+          </div>
+          <div id="val-visibility" class="bento-value">7.5</div>
+          <div id="sub-visibility" class="bento-sub">km · Good</div>
+        </div>
+        <div class="metric-bar-track spectrum-visibility">
+          <div id="dot-visibility" class="metric-marker-dot" style="left: 72%;"></div>
+        </div>
+      </article>
+
+      <!-- Card 7: Sunrise & Sunset -->
+      <article class="liquid-card bento-card">
+        <div>
+          <div class="bento-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v6"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="M16 18a4 4 0 0 0-8 0"/>
+            </svg>
+            <span>Sunrise & Sunset</span>
+          </div>
+          <div id="sub-daylight" class="bento-sub" style="margin-top: 4px;">11h 3m</div>
+        </div>
+
+        <div style="margin-top: auto;">
+          <svg width="100%" height="52" viewBox="0 0 160 52" overflow="visible">
+            <!-- Horizon Baseline -->
+            <line x1="6" y1="42" x2="154" y2="42" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/>
+            <!-- Full Solar Sine Track -->
+            <path d="M 10 42 Q 80 -6 150 42" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-width="2" stroke-linecap="round"/>
+            <!-- Elapsed Solar Path -->
+            <path id="solar-progress-arc" d="M 10 42 Q 80 -6 150 42" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="85"/>
+            <!-- Sun Orb Marker -->
+            <g id="solar-sun-dot" transform="translate(80, 18)">
+              <circle r="8" fill="rgba(140, 79, 67, 0.2)"/>
+              <circle r="4" fill="var(--accent-terracotta)"/>
+            </g>
+          </svg>
+          <div class="solar-times">
+            <span id="val-sunrise">05:55</span>
+            <span id="val-sunset">16:59</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 8: Dew point -->
+      <article class="liquid-card bento-card">
+        <div>
+          <div class="bento-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+            </svg>
+            <span>Dew point</span>
+          </div>
+          <div id="val-dew" class="bento-value">17°C</div>
+          <div id="sub-dew" class="bento-sub">Slightly humid</div>
+        </div>
+        <div class="metric-bar-track spectrum-dew">
+          <div id="dot-dew" class="metric-marker-dot" style="left: 58%;"></div>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <span>Weather data provided by Open-Meteo</span>
+      <button id="theme-btn" type="button" class="theme-cycle-btn">Sky: Auto</button>
+    </footer>
+
+  </main>
+
+  <!-- About Me Modal (Liquid Glass Sheet) -->
+  <div id="about-overlay" class="about-overlay" role="dialog" aria-modal="true" aria-labelledby="about-modal-title" aria-hidden="true">
+    <div class="about-sheet">
+      <div class="about-grabber" aria-hidden="true"></div>
+      <div class="about-header">
+        <h2 id="about-modal-title" class="about-title">About Me</h2>
+        <button id="about-close-btn" type="button" class="about-close-btn" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="about-profile">
+        <div class="about-avatar-ring">
+          <img
+            class="about-avatar"
+            src="https://github.com/MGXARNAB.png"
+            alt="Arnab GitHub Avatar"
+            loading="lazy"
+          />
+        </div>
+        <div class="about-name">Arnab</div>
+        <div class="about-handle">@MGXARNAB</div>
+        <p class="about-bio">
+          Open-source developer building clean, lightweight tools for Android modding, custom ROMs, Linux, and the web.
+        </p>
+      </div>
+
+      <div class="about-links">
+        <a class="about-link-row" href="https://github.com/MGXARNAB" target="_blank" rel="noopener noreferrer">
+          <div class="about-link-left">
+            <span class="about-link-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.97 10.97 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+              </svg>
+            </span>
+            <div>
+              <div class="about-link-label">GitHub</div>
+              <div class="about-link-sub">github.com/MGXARNAB</div>
+            </div>
+          </div>
+          <svg class="about-link-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
+          </svg>
+        </a>
+
+        <a class="about-link-row" href="https://t.me/mgxarnab" target="_blank" rel="noopener noreferrer">
+          <div class="about-link-left">
+            <span class="about-link-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>
+              </svg>
+            </span>
+            <div>
+              <div class="about-link-label">Telegram</div>
+              <div class="about-link-sub">@mgxarnab</div>
+            </div>
+          </div>
+          <svg class="about-link-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
+          </svg>
+        </a>
+
+        <a class="about-link-row" href="https://instagram.com/aosp_arnab" target="_blank" rel="noopener noreferrer">
+          <div class="about-link-left">
+            <span class="about-link-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+              </svg>
+            </span>
+            <div>
+              <div class="about-link-label">Instagram</div>
+              <div class="about-link-sub">@aosp_arnab</div>
+            </div>
+          </div>
+          <svg class="about-link-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
+          </svg>
+        </a>
+
+        <a class="about-link-row" href="mailto:mgxarnab@gmail.com">
+          <div class="about-link-left">
+            <span class="about-link-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+            </span>
+            <div>
+              <div class="about-link-label">Email</div>
+              <div class="about-link-sub">mgxarnab@gmail.com</div>
+            </div>
+          </div>
+          <svg class="about-link-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17 17 7"/><path d="M7 7h10v10"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
