@@ -1,14 +1,16 @@
 /* ==========================================================================
    style.css — Zero-Bloat Hardware-Accelerated Liquid Glass Design System
+   Adaptive Mobile Stack + Auto-Detected Desktop Bento Dashboard
    ========================================================================== */
 
 :root {
-  /* Default Warm Sunlit Atmospheric Palette (Matches Reference Screenshot + Liquid Glass) */
+  /* Default Warm Sunlit Atmospheric Palette */
   --sky-top: #f7dfd4;
   --sky-mid: #f9e8df;
   --sky-bottom: #fcf3ee;
   --orb-1: rgba(255, 180, 120, 0.42);
   --orb-2: rgba(135, 206, 250, 0.32);
+  --orb-3: rgba(255, 210, 170, 0.28);
 
   /* Typography & Accent Tokens */
   --text-primary: #2b211e;
@@ -17,8 +19,9 @@
   --accent-terracotta: #8c4f43;
   --accent-track: rgba(140, 79, 67, 0.16);
   --accent-ice: #38bdf8;
+  --dot-border: #fff5f0;
 
-  /* Authentic Liquid Glass Surface Tokens (Translucent, Specular, Optical Depth) */
+  /* Authentic Liquid Glass Surface Tokens */
   --glass-surface: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.62) 0%,
@@ -34,7 +37,12 @@
     0 3px 10px -2px rgba(74, 44, 34, 0.04),
     inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.85),
     inset 0 -1px 1.5px 0 rgba(255, 255, 255, 0.35);
-  --dropdown-surface: rgba(255, 250, 247, 0.88);
+  --glass-shadow-hover:
+    0 20px 42px -12px rgba(74, 44, 34, 0.13),
+    0 6px 14px -3px rgba(74, 44, 34, 0.06),
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 1.5px 0 rgba(255, 255, 255, 0.4);
+  --dropdown-surface: rgba(255, 250, 247, 0.92);
 }
 
 /* Cool Icy-Blue Daylight Atmosphere */
@@ -44,11 +52,14 @@ body[data-theme="icy-day"] {
   --sky-bottom: #f3f9ff;
   --orb-1: rgba(56, 189, 248, 0.32);
   --orb-2: rgba(253, 224, 71, 0.25);
+  --orb-3: rgba(125, 211, 252, 0.24);
   --text-primary: #0f2537;
   --text-secondary: rgba(15, 37, 55, 0.68);
   --text-muted: rgba(15, 37, 55, 0.48);
   --accent-terracotta: #0284c7;
   --accent-track: rgba(2, 132, 199, 0.16);
+  --dot-border: #eef7ff;
+  --dropdown-surface: rgba(242, 249, 255, 0.92);
 }
 
 /* Rainy / Overcast Slate Atmosphere */
@@ -58,11 +69,14 @@ body[data-theme="rain"] {
   --sky-bottom: #eef2f6;
   --orb-1: rgba(56, 189, 248, 0.25);
   --orb-2: rgba(148, 163, 184, 0.35);
+  --orb-3: rgba(100, 116, 139, 0.22);
   --text-primary: #1e293b;
   --text-secondary: rgba(30, 41, 59, 0.68);
   --text-muted: rgba(30, 41, 59, 0.48);
   --accent-terracotta: #475569;
   --accent-track: rgba(71, 85, 105, 0.16);
+  --dot-border: #f1f5f9;
+  --dropdown-surface: rgba(241, 245, 249, 0.92);
 }
 
 /* Deep Cosmic Night Liquid Glass Atmosphere */
@@ -72,11 +86,13 @@ body[data-theme="night"] {
   --sky-bottom: #183159;
   --orb-1: rgba(56, 189, 248, 0.22);
   --orb-2: rgba(129, 140, 248, 0.18);
+  --orb-3: rgba(99, 102, 241, 0.16);
   --text-primary: #f8fafc;
   --text-secondary: rgba(224, 242, 254, 0.74);
   --text-muted: rgba(186, 230, 253, 0.5);
   --accent-terracotta: #7dd3fc;
   --accent-track: rgba(125, 211, 252, 0.18);
+  --dot-border: #0e2140;
   --glass-surface: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.12) 0%,
@@ -91,7 +107,11 @@ body[data-theme="night"] {
     0 18px 40px -12px rgba(2, 8, 23, 0.52),
     inset 0 1px 1px 0 rgba(255, 255, 255, 0.38),
     inset 0 -1px 1px 0 rgba(125, 211, 252, 0.16);
-  --dropdown-surface: rgba(15, 29, 56, 0.9);
+  --glass-shadow-hover:
+    0 24px 48px -12px rgba(2, 8, 23, 0.65),
+    inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 1px 0 rgba(125, 211, 252, 0.24);
+  --dropdown-surface: rgba(15, 29, 56, 0.94);
 }
 
 *, *::before, *::after {
@@ -112,6 +132,10 @@ html, body {
   overflow-x: hidden;
 }
 
+body.modal-open {
+  overflow: hidden;
+}
+
 /* Zero-cost GPU ambient sky refraction orbs */
 .sky-ambient {
   position: fixed;
@@ -124,7 +148,7 @@ html, body {
 .sky-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(64px);
+  filter: blur(68px);
   transform: translate3d(0, 0, 0);
   will-change: transform;
 }
@@ -145,7 +169,12 @@ html, body {
   background: var(--orb-2);
 }
 
-/* Main Centered Mobile-First Column (Matches Reference Layout) */
+.sky-orb-3 {
+  display: none;
+  background: var(--orb-3);
+}
+
+/* Main Mobile-First Column */
 .app-shell {
   position: relative;
   z-index: 1;
@@ -153,6 +182,12 @@ html, body {
   max-width: 440px;
   margin: 0 auto;
   padding: 14px 16px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dashboard-grid {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -198,7 +233,7 @@ html, body {
   box-shadow: var(--glass-shadow);
   border-radius: 999px;
   color: var(--text-primary);
-  transition: transform 0.15s ease, opacity 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.18s ease;
 }
 
 .liquid-pill:active {
@@ -217,8 +252,62 @@ html, body {
   z-index: 30;
 }
 
-.city-trigger {
+.desktop-brand {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--glass-surface);
+  border-top: 1px solid var(--glass-border-top);
+  border-left: 1px solid var(--glass-border-left);
+  border-right: 1px solid var(--glass-border-right);
+  border-bottom: 1px solid var(--glass-border-bottom);
+  box-shadow: var(--glass-shadow);
+  color: var(--text-primary);
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-name {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.brand-sub {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.search-anchor {
+  position: relative;
   flex: 1;
+  min-width: 0;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.city-trigger {
+  width: 100%;
   min-width: 0;
   display: flex;
   align-items: center;
@@ -230,10 +319,24 @@ html, body {
   font-weight: 600;
 }
 
-.city-trigger span {
+.city-name-text {
+  flex: 1;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.desktop-kbd {
+  display: none;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: rgba(128, 128, 128, 0.14);
+  border-radius: 6px;
+  padding: 2px 6px;
+  line-height: 1.2;
 }
 
 .icon-btn {
@@ -254,9 +357,10 @@ html, body {
   top: calc(100% + 8px);
   left: 0;
   right: 0;
+  min-width: 260px;
   background: var(--dropdown-surface);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
   border-radius: 22px;
   border: 1px solid var(--glass-border-top);
   box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.22);
@@ -264,6 +368,7 @@ html, body {
   display: none;
   flex-direction: column;
   gap: 8px;
+  z-index: 50;
 }
 
 .search-popover.open {
@@ -274,9 +379,9 @@ html, body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 9px 12px;
   border-radius: 14px;
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(128, 128, 128, 0.11);
 }
 
 .search-input-row input {
@@ -293,7 +398,7 @@ html, body {
 }
 
 .search-results {
-  max-height: 220px;
+  max-height: 240px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -304,6 +409,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   padding: 9px 12px;
   border-radius: 12px;
   border: none;
@@ -314,17 +420,26 @@ html, body {
   font-size: 13.5px;
 }
 
-.search-item:hover {
-  background: rgba(128, 128, 128, 0.12);
+.search-item:hover,
+.search-item.active {
+  background: rgba(128, 128, 128, 0.14);
 }
 
 .search-item small {
   color: var(--text-secondary);
   font-size: 11.5px;
+  text-align: right;
+}
+
+.search-status {
+  padding: 10px 12px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  text-align: center;
 }
 
 /* --------------------------------------------------------------------------
-   Hero Section (Exact Match to Screenshot)
+   Hero Section
    -------------------------------------------------------------------------- */
 .hero-section {
   padding: 6px 4px 2px;
@@ -334,6 +449,30 @@ html, body {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  gap: 12px;
+}
+
+.hero-primary-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hero-desktop-meta {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hero-city-desktop {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.hero-updated-pill {
+  font-size: 12px;
+  color: var(--text-secondary);
 }
 
 .hero-temp {
@@ -351,7 +490,7 @@ html, body {
 
 .hero-condition {
   font-size: 16px;
-  font-weight: 400;
+  font-weight: 500;
   color: var(--text-secondary);
   margin-bottom: 4px;
 }
@@ -388,8 +527,20 @@ html, body {
 }
 
 /* --------------------------------------------------------------------------
-   Card Titles
+   Card Titles & Headers
    -------------------------------------------------------------------------- */
+.card-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.card-header-row .card-title {
+  margin-bottom: 0;
+}
+
 .card-title {
   font-size: 15px;
   font-weight: 600;
@@ -401,12 +552,43 @@ html, body {
 /* --------------------------------------------------------------------------
    Hourly Forecast Card
    -------------------------------------------------------------------------- */
+.hourly-nav-controls {
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.hourly-nav-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border-left);
+  background: var(--glass-surface);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.hourly-nav-btn:active {
+  transform: scale(0.92);
+}
+
 .hourly-scroll {
   overflow-x: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
   margin: 0 -6px;
   padding: 0 6px;
+  scroll-behavior: smooth;
+}
+
+.hourly-scroll.dragging {
+  scroll-behavior: auto;
+  cursor: grabbing;
+  user-select: none;
 }
 
 .hourly-scroll::-webkit-scrollbar {
@@ -461,7 +643,7 @@ html, body {
 }
 
 .hourly-curve-wrap {
-  height: 32px;
+  height: 34px;
   margin-top: 6px;
   width: 100%;
 }
@@ -477,7 +659,7 @@ html, body {
 
 .day-row {
   display: grid;
-  grid-template-columns: 70px 36px 36px 1fr 36px;
+  grid-template-columns: 64px 34px 36px 1fr 36px;
   align-items: center;
   gap: 8px;
   font-variant-numeric: tabular-nums;
@@ -528,9 +710,13 @@ html, body {
   height: 8px;
   border-radius: 50%;
   background: var(--accent-terracotta);
-  border: 2px solid #fff5f0;
+  border: 2px solid var(--dot-border);
   transform: translate(-50%, -50%);
   z-index: 2;
+}
+
+.multiday-toggle-wrap {
+  text-align: center;
 }
 
 .show-more-btn {
@@ -546,6 +732,10 @@ html, body {
   cursor: pointer;
   padding: 4px 10px;
   border-radius: 999px;
+}
+
+.show-more-btn svg {
+  transition: transform 0.2s ease;
 }
 
 /* --------------------------------------------------------------------------
@@ -623,6 +813,7 @@ html, body {
   top: 0;
   bottom: 0;
   border-radius: 999px;
+  transition: width 0.45s ease;
 }
 
 .metric-marker-dot {
@@ -635,6 +826,7 @@ html, body {
   border: 2.2px solid #3a2a25;
   transform: translate(-50%, -50%);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: left 0.45s ease;
 }
 
 .metric-marker-dot.secondary {
@@ -664,7 +856,7 @@ html, body {
   display: flex;
   justify-content: flex-end;
   align-items: flex-end;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 /* Sunrise & Sunset Bottom Timestamps */
@@ -682,9 +874,21 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   padding: 6px 4px 0;
   font-size: 12px;
   color: var(--text-secondary);
+}
+
+.footer-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-dot {
+  opacity: 0.5;
 }
 
 .theme-cycle-btn {
@@ -706,7 +910,39 @@ html, body {
 }
 
 /* --------------------------------------------------------------------------
-   About Me Modal (Liquid Glass Sheet — No Disclaimer)
+   Liquid Glass Toast Notification
+   -------------------------------------------------------------------------- */
+.toast-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 120;
+  max-width: calc(100vw - 32px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--dropdown-surface);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border-top);
+  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.25);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 14px);
+  transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+  pointer-events: none;
+}
+
+.toast-banner.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+/* --------------------------------------------------------------------------
+   About Developer Modal (Liquid Glass Sheet)
    -------------------------------------------------------------------------- */
 .info-btn-serif {
   font-family: Georgia, "Times New Roman", serif;
@@ -742,7 +978,7 @@ html, body {
 .about-sheet {
   position: relative;
   width: 100%;
-  max-width: 380px;
+  max-width: 390px;
   background: var(--dropdown-surface);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
@@ -826,6 +1062,7 @@ html, body {
 }
 
 .about-avatar-ring {
+  position: relative;
   width: 82px;
   height: 82px;
   padding: 3px;
@@ -841,6 +1078,27 @@ html, body {
   object-fit: cover;
   display: block;
   background: var(--accent-track);
+}
+
+.about-avatar-fallback {
+  display: none;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent-terracotta);
+  background: var(--glass-surface);
+}
+
+.about-avatar-ring.avatar-error .about-avatar {
+  display: none;
+}
+
+.about-avatar-ring.avatar-error .about-avatar-fallback {
+  display: flex;
 }
 
 .about-name {
@@ -934,4 +1192,284 @@ html, body {
 .about-link-arrow {
   color: var(--text-muted);
   flex-shrink: 0;
+}
+
+/* ==========================================================================
+   AUTO-DETECTED DESKTOP BENTO DASHBOARD (data-device="desktop")
+   ========================================================================== */
+html[data-device="desktop"] .sky-orb-1 {
+  width: 560px;
+  height: 560px;
+  top: -140px;
+  right: -80px;
+}
+
+html[data-device="desktop"] .sky-orb-2 {
+  width: 520px;
+  height: 520px;
+  top: 42%;
+  left: -120px;
+}
+
+html[data-device="desktop"] .sky-orb-3 {
+  display: block;
+  width: 440px;
+  height: 440px;
+  bottom: -140px;
+  right: 22%;
+}
+
+html[data-device="desktop"] .app-shell {
+  max-width: 1220px;
+  padding: 26px 32px 42px;
+  gap: 20px;
+}
+
+/* Desktop Header */
+html[data-device="desktop"] .topbar {
+  gap: 18px;
+}
+
+html[data-device="desktop"] .desktop-brand {
+  display: flex;
+}
+
+html[data-device="desktop"] .search-anchor {
+  max-width: 420px;
+  margin-left: auto;
+}
+
+html[data-device="desktop"] .city-trigger {
+  padding: 10px 16px;
+  font-size: 14.5px;
+}
+
+html[data-device="desktop"] .desktop-kbd {
+  display: inline-block;
+}
+
+html[data-device="desktop"] .icon-btn {
+  width: 40px;
+  height: 40px;
+}
+
+/* Desktop 2-Column Asymmetric Bento Architecture */
+html[data-device="desktop"] .dashboard-grid {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  grid-template-areas:
+    "hero hourly"
+    "multiday bento";
+  gap: 18px;
+  align-items: stretch;
+}
+
+/* Hero Elevated into a Liquid Glass Card on Desktop */
+html[data-device="desktop"] .hero-section {
+  grid-area: hero;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 22px 24px;
+  background: var(--glass-surface);
+  backdrop-filter: blur(16px) saturate(175%);
+  -webkit-backdrop-filter: blur(16px) saturate(175%);
+  border-radius: 28px;
+  border-top: 1px solid var(--glass-border-top);
+  border-left: 1px solid var(--glass-border-left);
+  border-right: 1px solid var(--glass-border-right);
+  border-bottom: 1px solid var(--glass-border-bottom);
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+}
+
+html[data-device="desktop"] .hero-section::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+  pointer-events: none;
+}
+
+html[data-device="desktop"] .hero-top-row {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+html[data-device="desktop"] .hero-temp {
+  font-size: 58px;
+}
+
+html[data-device="desktop"] .hero-desktop-meta {
+  display: flex;
+}
+
+html[data-device="desktop"] .hero-right-meta {
+  text-align: left;
+  padding-top: 0;
+}
+
+html[data-device="desktop"] .hero-condition {
+  font-size: 16.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 3px;
+}
+
+html[data-device="desktop"] .hero-emblem-wrap {
+  margin: 0;
+  min-height: 0;
+  flex-shrink: 0;
+}
+
+html[data-device="desktop"] .hero-emblem-svg {
+  width: 138px;
+  height: 138px;
+}
+
+/* Hourly Card on Desktop */
+html[data-device="desktop"] .hourly-card {
+  grid-area: hourly;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 22px;
+}
+
+html[data-device="desktop"] .hourly-nav-controls {
+  display: inline-flex;
+}
+
+html[data-device="desktop"] .hourly-scroll {
+  cursor: grab;
+}
+
+html[data-device="desktop"] .hourly-col {
+  width: 72px;
+}
+
+/* Multi-day Card on Desktop (All 7 days shown cleanly) */
+html[data-device="desktop"] .multiday-card {
+  grid-area: multiday;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px;
+}
+
+html[data-device="desktop"] .multiday-list {
+  flex: 1;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+html[data-device="desktop"] .day-row.hidden-day {
+  display: grid;
+}
+
+html[data-device="desktop"] .multiday-toggle-wrap {
+  display: none;
+}
+
+/* Bento Metrics Grid on Desktop */
+html[data-device="desktop"] .bento-grid {
+  grid-area: bento;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+html[data-device="desktop"] .bento-card {
+  min-height: 176px;
+  padding: 18px;
+}
+
+html[data-device="desktop"] .bento-value {
+  font-size: 30px;
+}
+
+html[data-device="desktop"] .bento-value-sm {
+  font-size: 22px;
+}
+
+/* Desktop About Modal Polish */
+html[data-device="desktop"] .about-grabber {
+  display: none;
+}
+
+html[data-device="desktop"] .about-sheet {
+  padding: 22px 24px 24px;
+  max-width: 420px;
+}
+
+/* Compact Desktop Breakpoint (900px – 1120px) */
+@media (max-width: 1120px) {
+  html[data-device="desktop"] .app-shell {
+    padding: 20px 20px 36px;
+  }
+
+  html[data-device="desktop"] .dashboard-grid {
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  html[data-device="desktop"] .bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  html[data-device="desktop"] .hero-emblem-svg {
+    width: 116px;
+    height: 116px;
+  }
+
+  html[data-device="desktop"] .hero-temp {
+    font-size: 50px;
+  }
+}
+
+/* Narrow Window Guard when Desktop View is Forced Manually */
+@media (max-width: 780px) {
+  html[data-device="desktop"] .dashboard-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "hero"
+      "hourly"
+      "multiday"
+      "bento";
+  }
+
+  html[data-device="desktop"] .search-anchor {
+    max-width: none;
+    margin-left: 0;
+  }
+
+  html[data-device="desktop"] .desktop-brand {
+    display: none;
+  }
+}
+
+/* Hover Polish for Fine Pointer Devices Only */
+@media (hover: hover) and (pointer: fine) {
+  .liquid-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--glass-shadow-hover);
+  }
+
+  .liquid-pill:hover,
+  .hourly-nav-btn:hover,
+  .about-close-btn:hover {
+    box-shadow: var(--glass-shadow-hover);
+    opacity: 0.94;
+  }
+
+  .theme-cycle-btn:hover {
+    color: var(--text-primary);
+  }
 }

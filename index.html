@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-device="mobile">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
@@ -12,6 +12,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
+  <!-- Instant Pre-Paint Auto Desktop Detection (prevents layout flash) -->
+  <script>
+    (function () {
+      try {
+        var mode = localStorage.getItem("skybound_v2_layout") || "auto";
+        var isDesktop = mode === "desktop" || (mode === "auto" && (window.innerWidth >= 900 || (window.innerWidth >= 768 && window.matchMedia("(pointer: fine) and (hover: hover)").matches)));
+        document.documentElement.setAttribute("data-device", isDesktop ? "desktop" : "mobile");
+      } catch (_) {}
+    })();
+  </script>
+
   <link rel="stylesheet" href="style.css" />
 </head>
 
@@ -20,292 +31,346 @@
   <div class="sky-ambient" aria-hidden="true">
     <div class="sky-orb sky-orb-1"></div>
     <div class="sky-orb sky-orb-2"></div>
+    <div class="sky-orb sky-orb-3"></div>
   </div>
 
-  <!-- Main Vertical Mobile-First Container -->
+  <!-- Main Adaptive Shell (Mobile Vertical Stack <-> Desktop Bento Dashboard) -->
   <main class="app-shell">
 
     <!-- Compact Liquid Glass Control Bar -->
     <header class="topbar">
-      <button id="city-btn" type="button" class="liquid-pill city-trigger" title="Search City">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
-          <circle cx="12" cy="10" r="3"/>
-        </svg>
-        <span id="city-name-label">San Francisco</span>
-      </button>
-
-      <button id="gps-btn" type="button" class="liquid-pill icon-btn" title="Use Current Location" aria-label="Use Current Location">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="3 11 22 2 13 21 11 13 3 11"/>
-        </svg>
-      </button>
-
-      <button id="unit-btn" type="button" class="liquid-pill icon-btn" title="Switch °C / °F" aria-label="Switch Temperature Unit">
-        °C
-      </button>
-
-      <button id="refresh-btn" type="button" class="liquid-pill icon-btn" title="Refresh Live Weather" aria-label="Refresh Weather">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-          <path d="M3 3v5h5"/>
-          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
-          <path d="M16 16h5v5"/>
-        </svg>
-      </button>
-
-      <button id="info-btn" type="button" class="liquid-pill icon-btn info-btn-serif" title="About Me" aria-label="About Me" aria-haspopup="dialog" aria-expanded="false">
-        i
-      </button>
-
-      <!-- Instant Search Autocomplete Popover -->
-      <div id="search-popover" class="search-popover">
-        <div class="search-input-row">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+      <!-- Desktop Brand Identity (Hidden on Mobile) -->
+      <div class="desktop-brand" aria-label="SkyBound Weather">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <circle cx="10" cy="10" r="5" fill="#f59f00"/>
+            <path d="M9.5 18H17.5C19.4 18 21 16.4 21 14.5C21 12.7 19.7 11.3 18 11.1C17.5 8.8 15.5 7 13 7C10.7 7 8.8 8.6 8.3 10.8C6.9 11 5.8 12.2 5.8 13.7C5.8 16.1 7.4 18 9.5 18Z" fill="currentColor" fill-opacity="0.92"/>
           </svg>
-          <input id="search-input" type="text" placeholder="Search any city…" autocomplete="off" />
+        </span>
+        <div class="brand-copy">
+          <span class="brand-name">SkyBound</span>
+          <span id="last-updated-label" class="brand-sub">Live weather</span>
         </div>
-        <div id="search-results" class="search-results"></div>
+      </div>
+
+      <!-- City Selector / Search Trigger -->
+      <div class="search-anchor">
+        <button id="city-btn" type="button" class="liquid-pill city-trigger" title="Search City (Press /)" aria-expanded="false" aria-controls="search-popover">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          <span id="city-name-label" class="city-name-text">Loading…</span>
+          <kbd class="desktop-kbd" aria-hidden="true">/</kbd>
+        </button>
+
+        <!-- Instant Search Autocomplete Popover -->
+        <div id="search-popover" class="search-popover" role="region" aria-label="Search cities">
+          <div class="search-input-row">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input id="search-input" type="text" placeholder="Search any city…" autocomplete="off" aria-label="Search any city" />
+          </div>
+          <div id="search-results" class="search-results" role="listbox"></div>
+        </div>
+      </div>
+
+      <!-- Utility Controls -->
+      <div class="topbar-actions">
+        <button id="gps-btn" type="button" class="liquid-pill icon-btn" title="Use Current Location" aria-label="Use Current Location">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+          </svg>
+        </button>
+
+        <button id="unit-btn" type="button" class="liquid-pill icon-btn" title="Switch °C / °F (Press U)" aria-label="Switch Temperature Unit">
+          °C
+        </button>
+
+        <button id="refresh-btn" type="button" class="liquid-pill icon-btn" title="Refresh Live Weather (Press R)" aria-label="Refresh Weather">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+        </button>
+
+        <button id="info-btn" type="button" class="liquid-pill icon-btn info-btn-serif" title="About Developer" aria-label="About Developer" aria-haspopup="dialog" aria-expanded="false">
+          i
+        </button>
       </div>
     </header>
 
-    <!-- ======================================================================
-         1. HERO SECTION (Giant Temp Left, Fair + Low/High Right, 3D Emblem Center)
-         ====================================================================== -->
-    <section class="hero-section">
-      <div class="hero-top-row">
-        <h1 id="hero-temp" class="hero-temp">28°C</h1>
-        <div class="hero-right-meta">
-          <div id="hero-condition" class="hero-condition">Fair</div>
-          <div class="hero-hl">
-            <span><span class="arrow-down">↓</span><span id="hero-low">20°</span></span>
-            <span><span class="arrow-up">↑</span><span id="hero-high">29°</span></span>
+    <!-- Adaptive Dashboard Grid (1-Column Stack on Mobile, 2-Column Bento on Desktop) -->
+    <div class="dashboard-grid">
+
+      <!-- ======================================================================
+           1. HERO SECTION (Giant Temp, Condition + Low/High, 3D Emblem)
+           ====================================================================== -->
+      <section class="hero-section" aria-label="Current weather">
+        <div class="hero-top-row">
+          <div class="hero-primary-col">
+            <h1 id="hero-temp" class="hero-temp">--°C</h1>
+            <div class="hero-desktop-meta">
+              <span id="hero-city-desktop" class="hero-city-desktop"></span>
+              <span id="hero-updated-mobile" class="hero-updated-pill"></span>
+            </div>
+          </div>
+          <div class="hero-right-meta">
+            <div id="hero-condition" class="hero-condition">Loading…</div>
+            <div class="hero-hl">
+              <span><span class="arrow-down">↓</span><span id="hero-low">--°</span></span>
+              <span><span class="arrow-up">↑</span><span id="hero-high">--°</span></span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div id="hero-emblem" class="hero-emblem-wrap">
-        <!-- Volumetric 3D SVG Weather Emblem injected via JS -->
-      </div>
-    </section>
+        <div id="hero-emblem" class="hero-emblem-wrap" aria-hidden="true">
+          <!-- Volumetric 3D SVG Weather Emblem injected via JS -->
+        </div>
+      </section>
 
-    <!-- ======================================================================
-         2. HOURLY FORECAST CARD
-         ====================================================================== -->
-    <section class="liquid-card" aria-label="Hourly forecast">
-      <h2 class="card-title">Hourly forecast</h2>
-      <div class="hourly-scroll">
-        <div id="hourly-track" class="hourly-track">
-          <div id="hourly-items" class="hourly-items"></div>
-          <div class="hourly-curve-wrap">
-            <svg id="hourly-curve-svg" width="100%" height="32" preserveAspectRatio="none"></svg>
+      <!-- ======================================================================
+           2. HOURLY FORECAST CARD
+           ====================================================================== -->
+      <section class="liquid-card hourly-card" aria-label="Hourly forecast">
+        <div class="card-header-row">
+          <h2 class="card-title">Hourly forecast</h2>
+          <div class="hourly-nav-controls" aria-label="Scroll hourly forecast">
+            <button id="hourly-prev-btn" type="button" class="hourly-nav-btn" aria-label="Scroll left" title="Scroll left">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6"/>
+              </svg>
+            </button>
+            <button id="hourly-next-btn" type="button" class="hourly-nav-btn" aria-label="Scroll right" title="Scroll right">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m9 18 6-6-6-6"/>
+              </svg>
+            </button>
           </div>
         </div>
-      </div>
-    </section>
+        <div id="hourly-scroll" class="hourly-scroll">
+          <div id="hourly-track" class="hourly-track">
+            <div id="hourly-items" class="hourly-items"></div>
+            <div class="hourly-curve-wrap">
+              <svg id="hourly-curve-svg" width="100%" height="34" preserveAspectRatio="none"></svg>
+            </div>
+          </div>
+        </div>
+      </section>
 
-    <!-- ======================================================================
-         3. MULTI-DAY FORECAST CARD (3 Days Default -> Expandable to 7 Days)
-         ====================================================================== -->
-    <section class="liquid-card" aria-label="Multi-day forecast">
-      <h2 class="card-title">Multi-day forecast</h2>
-      <div id="multiday-list" class="multiday-list"></div>
-      <div style="text-align: center;">
-        <button id="multiday-toggle-btn" type="button" class="show-more-btn">
-          <span id="multiday-toggle-text">Show more</span>
-          <svg id="multiday-toggle-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m6 9 6 6 6-6"/>
-          </svg>
-        </button>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         4. 8-CARD BENTO METRICS GRID (2x4 Layout Matching Screenshot)
-         ====================================================================== -->
-    <section class="bento-grid">
-
-      <!-- Card 1: Feels like -->
-      <article class="liquid-card bento-card">
-        <div>
-          <div class="bento-header">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>
+      <!-- ======================================================================
+           3. MULTI-DAY FORECAST CARD (3 Days Mobile -> All 7 Days on Desktop)
+           ====================================================================== -->
+      <section class="liquid-card multiday-card" aria-label="Multi-day forecast">
+        <h2 class="card-title">7-day forecast</h2>
+        <div id="multiday-list" class="multiday-list"></div>
+        <div class="multiday-toggle-wrap">
+          <button id="multiday-toggle-btn" type="button" class="show-more-btn">
+            <span id="multiday-toggle-text">Show more</span>
+            <svg id="multiday-toggle-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6"/>
             </svg>
-            <span>Feels like</span>
-          </div>
-          <div id="val-feels" class="bento-value">30°C</div>
-          <div id="sub-feels" class="bento-sub">Δ +2°</div>
+          </button>
         </div>
-        <div class="metric-bar-track spectrum-thermal">
-          <div id="dot-actual-temp" class="metric-marker-dot secondary" style="left: 52%;"></div>
-          <div id="dot-feels-temp" class="metric-marker-dot" style="left: 58%;"></div>
-        </div>
-      </article>
+      </section>
 
-      <!-- Card 2: UV index -->
-      <article class="liquid-card bento-card">
-        <div>
-          <div class="bento-header">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+      <!-- ======================================================================
+           4. 8-CARD BENTO METRICS GRID (2x4 Mobile | 4x2 Wide Desktop)
+           ====================================================================== -->
+      <section class="bento-grid" aria-label="Atmospheric metrics">
+
+        <!-- Card 1: Feels like -->
+        <article class="liquid-card bento-card">
+          <div>
+            <div class="bento-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>
+              </svg>
+              <span>Feels like</span>
+            </div>
+            <div id="val-feels" class="bento-value">--°C</div>
+            <div id="sub-feels" class="bento-sub">--</div>
+          </div>
+          <div class="metric-bar-track spectrum-thermal">
+            <div id="dot-actual-temp" class="metric-marker-dot secondary" style="left: 50%;"></div>
+            <div id="dot-feels-temp" class="metric-marker-dot" style="left: 50%;"></div>
+          </div>
+        </article>
+
+        <!-- Card 2: UV index -->
+        <article class="liquid-card bento-card">
+          <div>
+            <div class="bento-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+              </svg>
+              <span>UV index</span>
+            </div>
+            <div id="val-uv" class="bento-value">--</div>
+            <div id="sub-uv" class="bento-sub">--</div>
+          </div>
+          <div class="metric-bar-track">
+            <div id="fill-uv" class="metric-bar-fill" style="width: 10%; background: var(--accent-terracotta);"></div>
+          </div>
+        </article>
+
+        <!-- Card 3: Humidity -->
+        <article class="liquid-card bento-card">
+          <div>
+            <div class="bento-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+              </svg>
+              <span>Humidity</span>
+            </div>
+            <div id="val-humidity" class="bento-value">--%</div>
+          </div>
+          <div class="metric-bar-track">
+            <div id="fill-humidity" class="metric-bar-fill" style="width: 0%; background: var(--accent-ice);"></div>
+          </div>
+        </article>
+
+        <!-- Card 4: Wind -->
+        <article class="liquid-card bento-card">
+          <div>
+            <div class="bento-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
+              </svg>
+              <span>Wind</span>
+            </div>
+            <div id="val-wind" class="bento-value-sm">-- km/h</div>
+            <div id="sub-wind" class="bento-sub">--</div>
+          </div>
+          <div class="wind-compass-wrap">
+            <svg width="70" height="70" viewBox="0 0 76 76" aria-hidden="true">
+              <circle cx="38" cy="38" r="30" fill="none" stroke="currentColor" stroke-opacity="0.34" stroke-width="1.4"/>
+              <!-- Cardinal Labels -->
+              <text x="38" y="16" text-anchor="middle" fill="currentColor" fill-opacity="0.58" font-size="7.5" font-weight="600">N</text>
+              <text x="61" y="40.5" text-anchor="middle" fill="currentColor" fill-opacity="0.45" font-size="7" font-weight="500">E</text>
+              <text x="38" y="65" text-anchor="middle" fill="currentColor" fill-opacity="0.45" font-size="7" font-weight="500">S</text>
+              <text x="15" y="40.5" text-anchor="middle" fill="currentColor" fill-opacity="0.45" font-size="7" font-weight="500">W</text>
+              <g id="wind-compass-arrow" style="transform: rotate(0deg); transform-origin: 38px 38px; transition: transform 0.5s ease;">
+                <line x1="38" y1="53" x2="38" y2="21" stroke="currentColor" stroke-opacity="0.48" stroke-width="2" stroke-linecap="round"/>
+                <polygon points="38,16 34,26 38,23.5 42,26" fill="var(--accent-terracotta)"/>
+                <circle cx="38" cy="38" r="2.6" fill="var(--accent-terracotta)"/>
+              </g>
             </svg>
-            <span>UV index</span>
           </div>
-          <div id="val-uv" class="bento-value">5</div>
-          <div id="sub-uv" class="bento-sub">High</div>
-        </div>
-        <div class="metric-bar-track">
-          <div id="fill-uv" class="metric-bar-fill" style="width: 45%; background: var(--accent-terracotta);"></div>
-        </div>
-      </article>
+        </article>
 
-      <!-- Card 3: Humidity -->
-      <article class="liquid-card bento-card">
-        <div>
-          <div class="bento-header">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+        <!-- Card 5: Pressure -->
+        <article class="liquid-card bento-card">
+          <div>
+            <div class="bento-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v6"/><path d="m9 6 3 3 3-3"/><path d="M12 21v-6"/><path d="m9 18 3-3 3 3"/><line x1="4" y1="12" x2="20" y2="12"/>
+              </svg>
+              <span>Pressure</span>
+            </div>
+            <div id="val-pressure" class="bento-value">--</div>
+            <div id="sub-pressure" class="bento-sub">hPa</div>
+          </div>
+          <div class="metric-bar-track spectrum-pressure">
+            <div id="dot-pressure" class="metric-marker-dot" style="left: 50%;"></div>
+          </div>
+        </article>
+
+        <!-- Card 6: Visibility -->
+        <article class="liquid-card bento-card">
+          <div>
+            <div class="bento-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+              <span>Visibility</span>
+            </div>
+            <div id="val-visibility" class="bento-value">--</div>
+            <div id="sub-visibility" class="bento-sub">--</div>
+          </div>
+          <div class="metric-bar-track spectrum-visibility">
+            <div id="dot-visibility" class="metric-marker-dot" style="left: 50%;"></div>
+          </div>
+        </article>
+
+        <!-- Card 7: Sunrise & Sunset -->
+        <article class="liquid-card bento-card">
+          <div>
+            <div class="bento-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2v6"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="M16 18a4 4 0 0 0-8 0"/>
+              </svg>
+              <span>Sunrise &amp; Sunset</span>
+            </div>
+            <div id="sub-daylight" class="bento-sub" style="margin-top: 4px;">--</div>
+          </div>
+
+          <div style="margin-top: auto;">
+            <svg width="100%" height="52" viewBox="0 0 160 52" overflow="visible" aria-hidden="true">
+              <!-- Horizon Baseline -->
+              <line x1="6" y1="42" x2="154" y2="42" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/>
+              <!-- Full Solar Sine Track -->
+              <path d="M 10 42 Q 80 -6 150 42" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-width="2" stroke-linecap="round"/>
+              <!-- Elapsed Solar Path -->
+              <path id="solar-progress-arc" d="M 10 42 Q 80 -6 150 42" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="159" stroke-dashoffset="159"/>
+              <!-- Sun Orb Marker -->
+              <g id="solar-sun-dot" transform="translate(10, 42)">
+                <circle r="8" fill="var(--accent-terracotta)" fill-opacity="0.22"/>
+                <circle r="4" fill="var(--accent-terracotta)"/>
+              </g>
             </svg>
-            <span>Humidity</span>
+            <div class="solar-times">
+              <span id="val-sunrise">--:--</span>
+              <span id="val-sunset">--:--</span>
+            </div>
           </div>
-          <div id="val-humidity" class="bento-value">53%</div>
-        </div>
-        <div class="metric-bar-track">
-          <div id="fill-humidity" class="metric-bar-fill" style="width: 53%; background: var(--accent-ice);"></div>
-        </div>
-      </article>
+        </article>
 
-      <!-- Card 4: Wind -->
-      <article class="liquid-card bento-card">
-        <div>
-          <div class="bento-header">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>
-            </svg>
-            <span>Wind</span>
+        <!-- Card 8: Dew point -->
+        <article class="liquid-card bento-card">
+          <div>
+            <div class="bento-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+              </svg>
+              <span>Dew point</span>
+            </div>
+            <div id="val-dew" class="bento-value">--°C</div>
+            <div id="sub-dew" class="bento-sub">--</div>
           </div>
-          <div id="val-wind" class="bento-value-sm">5 km/h</div>
-          <div id="sub-wind" class="bento-sub">WNW</div>
-        </div>
-        <div class="wind-compass-wrap">
-          <svg width="68" height="68" viewBox="0 0 72 72">
-            <circle cx="36" cy="36" r="31" fill="none" stroke="currentColor" stroke-opacity="0.38" stroke-width="1.5"/>
-            <!-- Cardinal Ticks -->
-            <line x1="36" y1="5" x2="36" y2="10" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5"/>
-            <line x1="67" y1="36" x2="62" y2="36" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5"/>
-            <line x1="36" y1="67" x2="36" y2="62" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5"/>
-            <line x1="5" y1="36" x2="10" y2="36" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5"/>
-            <g id="wind-compass-arrow" style="transform: rotate(292deg); transform-origin: 36px 36px; transition: transform 0.5s ease;">
-              <line x1="36" y1="54" x2="36" y2="17" stroke="currentColor" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/>
-              <polygon points="36,13 32,24 36,21 40,24" fill="var(--accent-terracotta)"/>
-              <circle cx="36" cy="36" r="2.5" fill="var(--accent-terracotta)"/>
-            </g>
-          </svg>
-        </div>
-      </article>
-
-      <!-- Card 5: Pressure -->
-      <article class="liquid-card bento-card">
-        <div>
-          <div class="bento-header">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3v6"/><path d="m9 6 3 3 3-3"/><path d="M12 21v-6"/><path d="m9 18 3-3 3 3"/><line x1="4" y1="12" x2="20" y2="12"/>
-            </svg>
-            <span>Pressure</span>
+          <div class="metric-bar-track spectrum-dew">
+            <div id="dot-dew" class="metric-marker-dot" style="left: 50%;"></div>
           </div>
-          <div id="val-pressure" class="bento-value">1015</div>
-          <div id="sub-pressure" class="bento-sub">hPa · Normal</div>
-        </div>
-        <div class="metric-bar-track spectrum-pressure">
-          <div id="dot-pressure" class="metric-marker-dot" style="left: 55%;"></div>
-        </div>
-      </article>
+        </article>
 
-      <!-- Card 6: Visibility -->
-      <article class="liquid-card bento-card">
-        <div>
-          <div class="bento-header">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
-            </svg>
-            <span>Visibility</span>
-          </div>
-          <div id="val-visibility" class="bento-value">7.5</div>
-          <div id="sub-visibility" class="bento-sub">km · Good</div>
-        </div>
-        <div class="metric-bar-track spectrum-visibility">
-          <div id="dot-visibility" class="metric-marker-dot" style="left: 72%;"></div>
-        </div>
-      </article>
+      </section>
 
-      <!-- Card 7: Sunrise & Sunset -->
-      <article class="liquid-card bento-card">
-        <div>
-          <div class="bento-header">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2v6"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="M16 18a4 4 0 0 0-8 0"/>
-            </svg>
-            <span>Sunrise & Sunset</span>
-          </div>
-          <div id="sub-daylight" class="bento-sub" style="margin-top: 4px;">11h 3m</div>
-        </div>
-
-        <div style="margin-top: auto;">
-          <svg width="100%" height="52" viewBox="0 0 160 52" overflow="visible">
-            <!-- Horizon Baseline -->
-            <line x1="6" y1="42" x2="154" y2="42" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/>
-            <!-- Full Solar Sine Track -->
-            <path d="M 10 42 Q 80 -6 150 42" fill="none" stroke="currentColor" stroke-opacity="0.16" stroke-width="2" stroke-linecap="round"/>
-            <!-- Elapsed Solar Path -->
-            <path id="solar-progress-arc" d="M 10 42 Q 80 -6 150 42" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="170" stroke-dashoffset="85"/>
-            <!-- Sun Orb Marker -->
-            <g id="solar-sun-dot" transform="translate(80, 18)">
-              <circle r="8" fill="rgba(140, 79, 67, 0.2)"/>
-              <circle r="4" fill="var(--accent-terracotta)"/>
-            </g>
-          </svg>
-          <div class="solar-times">
-            <span id="val-sunrise">05:55</span>
-            <span id="val-sunset">16:59</span>
-          </div>
-        </div>
-      </article>
-
-      <!-- Card 8: Dew point -->
-      <article class="liquid-card bento-card">
-        <div>
-          <div class="bento-header">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
-            </svg>
-            <span>Dew point</span>
-          </div>
-          <div id="val-dew" class="bento-value">17°C</div>
-          <div id="sub-dew" class="bento-sub">Slightly humid</div>
-        </div>
-        <div class="metric-bar-track spectrum-dew">
-          <div id="dot-dew" class="metric-marker-dot" style="left: 58%;"></div>
-        </div>
-      </article>
-
-    </section>
+    </div>
 
     <!-- Footer -->
     <footer class="app-footer">
       <span>Weather data provided by Open-Meteo</span>
-      <button id="theme-btn" type="button" class="theme-cycle-btn">Sky: Auto</button>
+      <div class="footer-controls">
+        <button id="layout-btn" type="button" class="theme-cycle-btn" title="Cycle Auto / Desktop / Mobile layout">View: Auto</button>
+        <span class="footer-dot" aria-hidden="true">·</span>
+        <button id="theme-btn" type="button" class="theme-cycle-btn" title="Cycle sky atmosphere theme">Sky: Auto</button>
+      </div>
     </footer>
 
   </main>
 
-  <!-- About Me Modal (Liquid Glass Sheet) -->
+  <!-- Liquid Glass Toast Notification -->
+  <div id="toast" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <!-- About Developer Modal (Liquid Glass Sheet) -->
   <div id="about-overlay" class="about-overlay" role="dialog" aria-modal="true" aria-labelledby="about-modal-title" aria-hidden="true">
     <div class="about-sheet">
       <div class="about-grabber" aria-hidden="true"></div>
       <div class="about-header">
-        <h2 id="about-modal-title" class="about-title">About Me</h2>
+        <h2 id="about-modal-title" class="about-title">About Developer</h2>
         <button id="about-close-btn" type="button" class="about-close-btn" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 6 6 18"/>
@@ -317,11 +382,13 @@
       <div class="about-profile">
         <div class="about-avatar-ring">
           <img
+            id="about-avatar-img"
             class="about-avatar"
             src="https://github.com/MGXARNAB.png"
             alt="Arnab GitHub Avatar"
             loading="lazy"
           />
+          <span id="about-avatar-fallback" class="about-avatar-fallback" aria-hidden="true">AM</span>
         </div>
         <div class="about-name">Arnab</div>
         <div class="about-handle">@MGXARNAB</div>
