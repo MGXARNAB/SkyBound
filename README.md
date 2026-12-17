@@ -2,7 +2,7 @@
 
 # SkyBound
 
-**A zero-dependency, hardware-accelerated Liquid Glass weather web app powered by Open-Meteo.**
+**A zero-dependency, hardware-accelerated Frosted Glass weather web app powered by Open-Meteo.**
 
 <p>
   <img src="https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white" alt="HTML5" />
@@ -32,10 +32,19 @@
 
 ## Features
 
-- **Liquid Glass Interface** — Translucent glass surfaces with adaptive sky themes (Warm, Icy Day, Rain, and Night).
+- **Frosted Glass Interface** — Translucent glass surfaces with adaptive sky themes (Warm, Icy Day, Rain, and Night).
 - **Live Forecasts** — 24-hour temperature trend curve and an expandable 7-day outlook.
 - **Atmospheric Telemetry** — Feels Like, UV Index, Humidity, Wind Compass, Pressure, Visibility, Sunrise/Sunset arc, and Dew Point.
 - **Instant Search & GPS** — Global city autocomplete, one-tap geolocation, and `°C`/`°F` unit switching.
+
+## How to Use
+
+You can use SkyBound directly in your browser with no installation required:
+
+1. Open the live app on GitHub Pages: **[https://mgxarnab.github.io/SkyBound/](https://mgxarnab.github.io/SkyBound/)**
+2. Tap the **location pill** at the top to search for any city, or tap the **navigation icon** to load weather for your current GPS location.
+3. Use the top bar buttons to switch between `°C` and `°F`, refresh live data, or view app info.
+4. Click **Sky: Auto** in the footer to cycle manually through the sky themes.
 
 ## Repository Structure
 
@@ -47,20 +56,11 @@ SkyBound/
 │   ├── preview-3.png
 │   └── preview-4.png
 ├── index.html      # App layout and About modal
-├── style.css       # Liquid Glass design system and themes
+├── style.css       # Frosted Glass design system and themes
 ├── script.js       # Open-Meteo integration and UI logic
 ├── LICENSE         # MIT License
 └── README.md       # Project documentation
 ```
-
-## Deployment
-
-SkyBound requires no build tools or API keys. **GitHub Pages** is the recommended way to host it:
-
-1. Fork or clone this repository.
-2. Open **Settings > Pages**.
-3. Under **Build and deployment**, select the `main` branch and `/ (root)` directory, then click **Save**.
-4. Access your live app at `https://<your-username>.github.io/SkyBound/`.
 
 ---
 
