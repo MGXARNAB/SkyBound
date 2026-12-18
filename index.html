@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>SkyBound — Liquid Glass Weather</title>
+  <title>SkyBound — Frosted Glass Weather</title>
 
   <!-- Preconnect to Open-Meteo & Google Fonts for faster initial load -->
   <link rel="preconnect" href="https://api.open-meteo.com" crossorigin />
@@ -37,7 +37,7 @@
   <!-- Main Adaptive Shell (Mobile Vertical Stack <-> Desktop Bento Dashboard) -->
   <main class="app-shell">
 
-    <!-- Compact Liquid Glass Control Bar -->
+    <!-- Compact Frosted Glass Control Bar -->
     <header class="topbar">
       <!-- Desktop Brand Identity (Hidden on Mobile) -->
       <div class="desktop-brand" aria-label="SkyBound Weather">
@@ -55,7 +55,7 @@
 
       <!-- City Selector / Search Trigger -->
       <div class="search-anchor">
-        <button id="city-btn" type="button" class="liquid-pill city-trigger" title="Search City (Press /)" aria-expanded="false" aria-controls="search-popover">
+        <button id="city-btn" type="button" class="frosted-pill city-trigger" title="Search City (Press /)" aria-expanded="false" aria-controls="search-popover">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
             <circle cx="12" cy="10" r="3"/>
@@ -78,17 +78,17 @@
 
       <!-- Utility Controls -->
       <div class="topbar-actions">
-        <button id="gps-btn" type="button" class="liquid-pill icon-btn" title="Use Current Location" aria-label="Use Current Location">
+        <button id="gps-btn" type="button" class="frosted-pill icon-btn" title="Use Current Location" aria-label="Use Current Location">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="3 11 22 2 13 21 11 13 3 11"/>
           </svg>
         </button>
 
-        <button id="unit-btn" type="button" class="liquid-pill icon-btn" title="Switch °C / °F (Press U)" aria-label="Switch Temperature Unit">
+        <button id="unit-btn" type="button" class="frosted-pill icon-btn" title="Switch °C / °F (Press U)" aria-label="Switch Temperature Unit">
           °C
         </button>
 
-        <button id="refresh-btn" type="button" class="liquid-pill icon-btn" title="Refresh Live Weather (Press R)" aria-label="Refresh Weather">
+        <button id="refresh-btn" type="button" class="frosted-pill icon-btn" title="Refresh Live Weather (Press R)" aria-label="Refresh Weather">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
             <path d="M3 3v5h5"/>
@@ -97,7 +97,7 @@
           </svg>
         </button>
 
-        <button id="info-btn" type="button" class="liquid-pill icon-btn info-btn-serif" title="About Developer" aria-label="About Developer" aria-haspopup="dialog" aria-expanded="false">
+        <button id="info-btn" type="button" class="frosted-pill icon-btn info-btn-serif" title="About Developer" aria-label="About Developer" aria-haspopup="dialog" aria-expanded="false">
           i
         </button>
       </div>
@@ -135,7 +135,7 @@
       <!-- ======================================================================
            2. HOURLY FORECAST CARD
            ====================================================================== -->
-      <section class="liquid-card hourly-card" aria-label="Hourly forecast">
+      <section class="frosted-card hourly-card" aria-label="Hourly forecast">
         <div class="card-header-row">
           <h2 class="card-title">Hourly forecast</h2>
           <div class="hourly-nav-controls" aria-label="Scroll hourly forecast">
@@ -164,7 +164,7 @@
       <!-- ======================================================================
            3. MULTI-DAY FORECAST CARD (3 Days Mobile -> All 7 Days on Desktop)
            ====================================================================== -->
-      <section class="liquid-card multiday-card" aria-label="Multi-day forecast">
+      <section class="frosted-card multiday-card" aria-label="Multi-day forecast">
         <h2 class="card-title">7-day forecast</h2>
         <div id="multiday-list" class="multiday-list"></div>
         <div class="multiday-toggle-wrap">
@@ -183,7 +183,7 @@
       <section class="bento-grid" aria-label="Atmospheric metrics">
 
         <!-- Card 1: Feels like -->
-        <article class="liquid-card bento-card">
+        <article class="frosted-card bento-card">
           <div>
             <div class="bento-header">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -201,7 +201,7 @@
         </article>
 
         <!-- Card 2: UV index -->
-        <article class="liquid-card bento-card">
+        <article class="frosted-card bento-card">
           <div>
             <div class="bento-header">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -218,7 +218,7 @@
         </article>
 
         <!-- Card 3: Humidity -->
-        <article class="liquid-card bento-card">
+        <article class="frosted-card bento-card">
           <div>
             <div class="bento-header">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -234,7 +234,7 @@
         </article>
 
         <!-- Card 4: Wind -->
-        <article class="liquid-card bento-card">
+        <article class="frosted-card bento-card">
           <div>
             <div class="bento-header">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -263,7 +263,7 @@
         </article>
 
         <!-- Card 5: Pressure -->
-        <article class="liquid-card bento-card">
+        <article class="frosted-card bento-card">
           <div>
             <div class="bento-header">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -280,7 +280,7 @@
         </article>
 
         <!-- Card 6: Visibility -->
-        <article class="liquid-card bento-card">
+        <article class="frosted-card bento-card">
           <div>
             <div class="bento-header">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -297,7 +297,7 @@
         </article>
 
         <!-- Card 7: Sunrise & Sunset -->
-        <article class="liquid-card bento-card">
+        <article class="frosted-card bento-card">
           <div>
             <div class="bento-header">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -330,7 +330,7 @@
         </article>
 
         <!-- Card 8: Dew point -->
-        <article class="liquid-card bento-card">
+        <article class="frosted-card bento-card">
           <div>
             <div class="bento-header">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -362,10 +362,10 @@
 
   </main>
 
-  <!-- Liquid Glass Toast Notification -->
+  <!-- Frosted Glass Toast Notification -->
   <div id="toast" class="toast-banner" role="status" aria-live="polite"></div>
 
-  <!-- About Developer Modal (Liquid Glass Sheet) -->
+  <!-- About Developer Modal (Frosted Glass Sheet) -->
   <div id="about-overlay" class="about-overlay" role="dialog" aria-modal="true" aria-labelledby="about-modal-title" aria-hidden="true">
     <div class="about-sheet">
       <div class="about-grabber" aria-hidden="true"></div>

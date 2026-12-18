@@ -1,5 +1,5 @@
 /* ==========================================================================
-   style.css — Zero-Bloat Hardware-Accelerated Liquid Glass Design System
+   style.css — Zero-Bloat Hardware-Accelerated Frosted Glass Design System
    Adaptive Mobile Stack + Auto-Detected Desktop Bento Dashboard
    ========================================================================== */
 
@@ -21,7 +21,7 @@
   --accent-ice: #38bdf8;
   --dot-border: #fff5f0;
 
-  /* Authentic Liquid Glass Surface Tokens */
+  /* Authentic Frosted Glass Surface Tokens */
   --glass-surface: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.62) 0%,
@@ -79,7 +79,7 @@ body[data-theme="rain"] {
   --dropdown-surface: rgba(241, 245, 249, 0.92);
 }
 
-/* Deep Cosmic Night Liquid Glass Atmosphere */
+/* Deep Cosmic Night Frosted Glass Atmosphere */
 body[data-theme="night"] {
   --sky-top: #071124;
   --sky-mid: #0e2140;
@@ -193,8 +193,8 @@ body.modal-open {
   gap: 14px;
 }
 
-/* Authentic Liquid Glass Surface */
-.liquid-card {
+/* Authentic Frosted Glass Surface */
+.frosted-card {
   position: relative;
   background: var(--glass-surface);
   backdrop-filter: blur(14px) saturate(170%);
@@ -211,7 +211,7 @@ body.modal-open {
 }
 
 /* Subtle top specular highlight ridge */
-.liquid-card::after {
+.frosted-card::after {
   content: "";
   position: absolute;
   top: 0;
@@ -222,7 +222,7 @@ body.modal-open {
   pointer-events: none;
 }
 
-.liquid-pill {
+.frosted-pill {
   background: var(--glass-surface);
   backdrop-filter: blur(12px) saturate(165%);
   -webkit-backdrop-filter: blur(12px) saturate(165%);
@@ -236,7 +236,7 @@ body.modal-open {
   transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.18s ease;
 }
 
-.liquid-pill:active {
+.frosted-pill:active {
   transform: scale(0.96);
 }
 
@@ -910,7 +910,7 @@ body.modal-open {
 }
 
 /* --------------------------------------------------------------------------
-   Liquid Glass Toast Notification
+   Frosted Glass Toast Notification
    -------------------------------------------------------------------------- */
 .toast-banner {
   position: fixed;
@@ -942,7 +942,7 @@ body.modal-open {
 }
 
 /* --------------------------------------------------------------------------
-   About Developer Modal (Liquid Glass Sheet)
+   About Developer Modal (Frosted Glass Sheet)
    -------------------------------------------------------------------------- */
 .info-btn-serif {
   font-family: Georgia, "Times New Roman", serif;
@@ -1264,7 +1264,7 @@ html[data-device="desktop"] .dashboard-grid {
   align-items: stretch;
 }
 
-/* Hero Elevated into a Liquid Glass Card on Desktop */
+/* Hero Elevated into a Frosted Glass Card on Desktop */
 html[data-device="desktop"] .hero-section {
   grid-area: hero;
   position: relative;
@@ -1457,12 +1457,12 @@ html[data-device="desktop"] .about-sheet {
 
 /* Hover Polish for Fine Pointer Devices Only */
 @media (hover: hover) and (pointer: fine) {
-  .liquid-card:hover {
+  .frosted-card:hover {
     transform: translateY(-2px);
     box-shadow: var(--glass-shadow-hover);
   }
 
-  .liquid-pill:hover,
+  .frosted-pill:hover,
   .hourly-nav-btn:hover,
   .about-close-btn:hover {
     box-shadow: var(--glass-shadow-hover);
