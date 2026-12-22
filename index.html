@@ -33,19 +33,14 @@
 
         var savedTheme = localStorage.getItem("skybound_v3_theme") || localStorage.getItem("skybound_v2_theme") || "auto";
         var lastResolved = localStorage.getItem("skybound_v3_last_theme");
-        var initialTheme = savedTheme === "auto" ? (lastResolved || "night") : savedTheme;
-        var metaColors = { night: "#071124", warm: "#f5ddd2", "icy-day": "#d2ebfc", rain: "#cbd5e1" };
+        var nowDt = new Date();
+        var isXmasDays = nowDt.getMonth() === 11 && (nowDt.getDate() === 24 || nowDt.getDate() === 25);
+        var initialTheme = savedTheme === "auto" ? (isXmasDays ? "christmas" : (lastResolved || "night")) : savedTheme;
+        var metaColors = { night: "#071124", warm: "#f5ddd2", "icy-day": "#d2ebfc", rain: "#cbd5e1", christmas: "#05120f" };
         if (metaColors[initialTheme]) {
           document.documentElement.setAttribute("data-theme", initialTheme);
           var metaEl = document.getElementById("meta-theme-color");
           if (metaEl) metaEl.setAttribute("content", metaColors[initialTheme]);
-        }
-
-        var savedFestive = localStorage.getItem("skybound_v3_festive");
-        var nowDt = new Date();
-        var isXmasDays = nowDt.getMonth() === 11 && (nowDt.getDate() === 24 || nowDt.getDate() === 25);
-        if (savedFestive === "on" || (savedFestive !== "off" && isXmasDays)) {
-          document.documentElement.setAttribute("data-festive", "true");
         }
       } catch (_) {}
     })();
@@ -62,38 +57,50 @@
     <div class="sky-orb sky-orb-3"></div>
   </div>
 
-  <!-- Easter Egg Layers: Frosted Snowfall Canvas & Sleigh Flyby -->
+  <!-- Christmas Theme Garland (visible only in Christmas theme) -->
+  <div class="xmas-garland" aria-hidden="true">
+    <span class="xmas-bulb bulb-gold"></span>
+    <span class="xmas-bulb bulb-ruby"></span>
+    <span class="xmas-bulb bulb-pine"></span>
+    <span class="xmas-bulb bulb-ice"></span>
+    <span class="xmas-bulb bulb-gold"></span>
+    <span class="xmas-bulb bulb-ruby"></span>
+    <span class="xmas-bulb bulb-pine"></span>
+    <span class="xmas-bulb bulb-ice"></span>
+    <span class="xmas-bulb bulb-gold"></span>
+    <span class="xmas-bulb bulb-ruby"></span>
+    <span class="xmas-bulb bulb-pine"></span>
+    <span class="xmas-bulb bulb-ice"></span>
+  </div>
+
+  <!-- Wind-Reactive Snowfall Canvas -->
   <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Sleigh Flyby Silhouette -->
   <div id="sleigh-flyby" class="sleigh-flyby" aria-hidden="true">
     <svg width="168" height="44" viewBox="0 0 168 44" fill="none">
-      <!-- Faint stardust trail -->
-      <path d="M2 27 Q 22 23 44 26" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.3" stroke-dasharray="2 4" stroke-linecap="round"/>
-      <!-- Sleigh runners & body -->
+      <path d="M2 27 Q 22 23 44 26" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.3" stroke-dasharray="2 4" stroke-linecap="round"/>
       <path d="M40 34 C46 37 64 37 74 33 C77 32 79 30 79 28" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       <path d="M48 34 L50 28 M66 34 L67 28" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
       <path d="M44 23 C45 28 50 30 60 30 L72 30 C75 30 78 27 77 23 L70 23 C68 25 65 26 61 26 L53 26 C49 26 47 24 44 23 Z" fill="currentColor"/>
-      <!-- Santa silhouette & sack -->
       <circle cx="54" cy="21" r="4.2" fill="currentColor" fill-opacity="0.88"/>
       <circle cx="63" cy="18.5" r="3" fill="currentColor"/>
       <path d="M59 26 C59 22 66 22 66 26 Z" fill="currentColor"/>
       <path d="M60.5 16.5 C61 13.5 64 13.5 66 15.5 L60.5 16.5 Z" fill="#ef4444"/>
       <circle cx="66.5" cy="15.5" r="1.2" fill="#ffffff"/>
-      <!-- Reins -->
       <path d="M72 24 C86 24 100 22 122 20 C134 19 144 18 152 17" stroke="currentColor" stroke-opacity="0.55" stroke-width="0.9" fill="none"/>
-      <!-- Reindeer 1 (back) -->
       <g transform="translate(103, 14)">
         <ellipse cx="12" cy="11" rx="7" ry="3.2" fill="currentColor"/>
         <path d="M17 9 L21 4 L24 5.5 L20.5 10.5 Z" fill="currentColor"/>
         <path d="M21 4 L20 0.5 M21 4 L23 1 M22.2 2.5 L24.5 1.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
         <path d="M7 13 L4 19 M10 13 L9 19 M15 13 L18 18 M17 13 L21 17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
       </g>
-      <!-- Reindeer 2 (lead — Rudolph with subtle red nose) -->
       <g transform="translate(136, 11)">
         <ellipse cx="12" cy="11" rx="7.2" ry="3.2" fill="currentColor"/>
         <path d="M17 9 L21 4 L24.5 5.6 L20.5 10.5 Z" fill="currentColor"/>
         <path d="M21 4 L20 0.5 M21 4 L23.2 1 M22.2 2.5 L24.8 1.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
         <path d="M7 13 L4 19 M10 13 L9 19 M15 13 L18 18 M17 13 L21 17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-        <circle cx="25.2" cy="5.8" r="1.7" fill="#ef4444"/>
+        <circle cx="25.2" cy="5.8" r="1.9" fill="#ef4444"/>
       </g>
     </svg>
   </div>
@@ -102,7 +109,7 @@
     <!-- Compact Soft-Glass Control Bar -->
     <header class="topbar">
       <div class="desktop-brand" aria-label="SkyBound Weather">
-        <span class="brand-mark" aria-hidden="true">
+        <span id="brand-mark-trigger" class="brand-mark" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
             <circle cx="10" cy="10" r="5" fill="#f59f00"/>
             <path d="M9.5 18H17.5C19.4 18 21 16.4 21 14.5C21 12.7 19.7 11.3 18 11.1C17.5 8.8 15.5 7 13 7C10.7 7 8.8 8.6 8.3 10.8C6.9 11 5.8 12.2 5.8 13.7C5.8 16.1 7.4 18 9.5 18Z" fill="currentColor" fill-opacity="0.92"/>
@@ -187,7 +194,7 @@
           <div id="hero-emblem-trigger" class="hero-emblem-wrap" aria-hidden="true">
             <div id="hero-emblem" class="hero-emblem-inner"></div>
             <svg class="hero-santa-hat" viewBox="0 0 64 48" fill="none" aria-hidden="true">
-              <path d="M12 36 C16 14 34 6 52 14 C46 18 44 26 45 36 Z" fill="#dc2626"/>
+              <path d="M12 36 C16 14 34 6 52 14 C46 18 44 26 45 36 Z" fill="#b91c1c"/>
               <path d="M12 36 C18 20 33 13 47 16 C40 20 38 28 39 36 Z" fill="#ef4444"/>
               <rect x="8" y="33" width="40" height="9.5" rx="4.75" fill="#f8fafc"/>
               <circle cx="53" cy="15.5" r="5" fill="#f8fafc"/>
@@ -533,8 +540,6 @@
     <footer class="app-footer">
       <span>Weather &amp; air quality data by Open-Meteo</span>
       <div class="footer-controls">
-        <button id="festive-btn" type="button" class="footer-btn festive-footer-btn is-hidden" title="Toggle Christmas festive mode">Festive: Off</button>
-        <span id="festive-dot" class="footer-dot is-hidden" aria-hidden="true">·</span>
         <button id="layout-btn" type="button" class="footer-btn" title="Cycle Auto / Desktop / Mobile layout">View: Auto</button>
         <span class="footer-dot" aria-hidden="true">·</span>
         <button id="theme-btn" type="button" class="footer-btn" title="Cycle sky atmosphere theme">Sky: Auto</button>
@@ -562,7 +567,7 @@
       <div class="about-profile">
         <div id="about-avatar-ring" class="about-avatar-ring">
           <svg class="avatar-santa-hat" viewBox="0 0 64 48" fill="none" aria-hidden="true">
-            <path d="M12 36 C16 14 34 6 52 14 C46 18 44 26 45 36 Z" fill="#dc2626"/>
+            <path d="M12 36 C16 14 34 6 52 14 C46 18 44 26 45 36 Z" fill="#b91c1c"/>
             <path d="M12 36 C18 20 33 13 47 16 C40 20 38 28 39 36 Z" fill="#ef4444"/>
             <rect x="8" y="33" width="40" height="9.5" rx="4.75" fill="#f8fafc"/>
             <circle cx="53" cy="15.5" r="5" fill="#f8fafc"/>

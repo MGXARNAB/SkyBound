@@ -14,7 +14,6 @@
     layout: "skybound_v3_layout",
     multiView: "skybound_v3_multiday_view",
     lastTheme: "skybound_v3_last_theme",
-    festive: "skybound_v3_festive",
     cache: "skybound_v3_cache"
   };
 
@@ -25,19 +24,21 @@
     layout: "skybound_v2_layout"
   };
 
-  const THEMES = ["auto", "night", "warm", "icy-day", "rain"];
+  const THEMES = ["auto", "night", "warm", "icy-day", "rain", "christmas"];
   const THEME_LABELS = {
     auto: "Auto",
     night: "Night",
     warm: "Warm",
     "icy-day": "Icy Day",
-    rain: "Rain"
+    rain: "Rain",
+    christmas: "Christmas"
   };
   const THEME_META_COLORS = {
     night: "#071124",
     warm: "#f5ddd2",
     "icy-day": "#d2ebfc",
-    rain: "#cbd5e1"
+    rain: "#cbd5e1",
+    christmas: "#05120f"
   };
 
   const LAYOUT_MODES = ["auto", "desktop", "mobile"];
@@ -51,15 +52,16 @@
 
   const NORTH_POLE_PLACE = {
     name: "North Pole",
-    admin1: "Santa's Workshop · Lapland",
+    admin1: "Santa's Workshop · Rovaniemi",
     country: "Arctic Circle",
     latitude: 66.5039,
     longitude: 25.7294,
     isNorthPole: true
   };
 
-  const FESTIVE_SEARCH_RE = /^(north\s*pole|santa(\s*claus)?|christmas|xmas|lapland|rudolph|reindeer)/i;
+  const FESTIVE_SEARCH_RE = /^(north\s*pole|santa(\s*claus)?|christmas|xmas|lapland|rudolph|reindeer|workshop)/i;
   const FESTIVE_STAR_SVG = '<svg class="festive-star" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1l1.8 4.6L14.5 7.4 9.8 9.2 8 14 6.2 9.2 1.5 7.4 6.2 5.6Z"/></svg>';
+  const KONAMI_SEQ = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
 
   function safeGet(key, fallbackKey) {
     try {
@@ -173,11 +175,15 @@
     gpsBusy: false,
     searchActiveIdx: -1,
     searchItems: [],
-    festiveMode: false,
-    festiveExplicit: safeGet(KEYS.festive),
+    resolvedTheme: "night",
+    prevThemeMode: "auto",
     snowRafId: null,
     snowFlakes: [],
+    snowGust: 0,
     keyBuffer: "",
+    konamiIdx: 0,
+    audioCtx: null,
+    jingleBusyUntil: 0,
     toastTimer: null
   };
 
@@ -200,8 +206,6 @@
   const multidayChartScrollEl = el("multiday-chart-scroll");
   const snowCanvas = el("snow-canvas");
   const sleighEl = el("sleigh-flyby");
-  const festiveBtn = el("festive-btn");
-  const festiveDot = el("festive-dot");
 
   /* ------------------------------------------------------------------------
      4. TOAST & SPINNER HELPERS
@@ -234,44 +238,133 @@
   }
 
   /* ------------------------------------------------------------------------
-     4B. CHRISTMAS EASTER EGG ENGINE (SNOWFALL, SLEIGH FLYBY, FESTIVE MODE)
+     4B. CHRISTMAS THEME & EASTER EGG ENGINE (SNOW, SLEIGH, SYNTH CHIMES)
      ------------------------------------------------------------------------ */
   const reducedMotionMql = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  function isChristmasSeason() {
-    const now = new Date();
-    return now.getMonth() === 11 && now.getDate() >= 24 && now.getDate() <= 26;
-  }
 
   function isChristmasEveOrDay() {
     const now = new Date();
     return now.getMonth() === 11 && (now.getDate() === 24 || now.getDate() === 25);
   }
 
+  function isChristmasActive() {
+    return state.resolvedTheme === "christmas";
+  }
+
+  function getAudioCtx() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!state.audioCtx) state.audioCtx = new Ctx();
+      if (state.audioCtx.state === "suspended") state.audioCtx.resume();
+      return state.audioCtx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function playCrystalTone(ctx, freq, startOffset, duration, gainPeak = 0.045) {
+    const t0 = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const oscOver = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, t0);
+    oscOver.type = "triangle";
+    oscOver.frequency.setValueAtTime(freq * 2, t0);
+
+    const overGain = ctx.createGain();
+    overGain.gain.setValueAtTime(0.18, t0);
+
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(gainPeak, t0 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+
+    osc.connect(gain);
+    oscOver.connect(overGain);
+    overGain.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(t0);
+    oscOver.start(t0);
+    osc.stop(t0 + duration + 0.02);
+    oscOver.stop(t0 + duration + 0.02);
+  }
+
+  function playSleighChime() {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    try {
+      playCrystalTone(ctx, 1046.5, 0.0, 0.42, 0.038);
+      playCrystalTone(ctx, 1318.5, 0.08, 0.46, 0.038);
+      playCrystalTone(ctx, 1568.0, 0.16, 0.56, 0.042);
+    } catch (_) {}
+  }
+
+  function playJingleBells() {
+    const nowMs = Date.now();
+    if (nowMs < state.jingleBusyUntil) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    state.jingleBusyUntil = nowMs + 3400;
+    try {
+      // Iconic "Jingle bells, jingle bells, jingle all the way" celesta motif
+      const notes = [
+        [659.25, 0.00, 0.22], [659.25, 0.24, 0.22], [659.25, 0.48, 0.44],
+        [659.25, 0.96, 0.22], [659.25, 1.20, 0.22], [659.25, 1.44, 0.44],
+        [659.25, 1.92, 0.22], [783.99, 2.16, 0.22], [523.25, 2.40, 0.30],
+        [587.33, 2.72, 0.16], [659.25, 2.90, 0.65]
+      ];
+      notes.forEach(([freq, offset, dur]) => playCrystalTone(ctx, freq, offset, dur, 0.048));
+    } catch (_) {}
+  }
+
   function resizeSnowCanvas() {
     if (!snowCanvas) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    snowCanvas.width = Math.floor(w * dpr);
-    snowCanvas.height = Math.floor(h * dpr);
+    snowCanvas.width = Math.floor(window.innerWidth * dpr);
+    snowCanvas.height = Math.floor(window.innerHeight * dpr);
     const ctx = snowCanvas.getContext("2d");
     if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
   function seedSnowflakes() {
-    const count = state.detectedDevice === "desktop" ? 56 : 32;
+    const count = state.detectedDevice === "desktop" ? 64 : 36;
     const w = window.innerWidth;
     const h = window.innerHeight;
-    state.snowFlakes = Array.from({ length: count }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: 1.2 + Math.random() * 2.4,
-      vy: 0.45 + Math.random() * 0.95,
-      vx: (Math.random() - 0.5) * 0.4,
-      phase: Math.random() * Math.PI * 2,
-      alpha: 0.25 + Math.random() * 0.48
-    }));
+    state.snowFlakes = Array.from({ length: count }, () => {
+      const depth = 0.45 + Math.random() * 0.85;
+      return {
+        x: Math.random() * w,
+        y: Math.random() * h,
+        depth,
+        r: (1.1 + Math.random() * 2.1) * depth,
+        vy: (0.42 + Math.random() * 0.85) * depth,
+        vx: (Math.random() - 0.5) * 0.35,
+        phase: Math.random() * Math.PI * 2,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.02,
+        crystal: depth > 1.05 && Math.random() < 0.38,
+        alpha: 0.26 + Math.random() * 0.5
+      };
+    });
+  }
+
+  function drawSnowCrystal(ctx, x, y, radius, rot, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.strokeStyle = `rgba(255, 251, 235, ${alpha.toFixed(2)})`;
+    ctx.lineWidth = 0.85;
+    ctx.lineCap = "round";
+    for (let k = 0; k < 3; k++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.beginPath();
+      ctx.moveTo(-radius, 0);
+      ctx.lineTo(radius, 0);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
 
   function stopSnow() {
@@ -286,7 +379,7 @@
   }
 
   function startSnow() {
-    if (!snowCanvas || !state.festiveMode || reducedMotionMql.matches || document.visibilityState !== "visible") {
+    if (!snowCanvas || !isChristmasActive() || reducedMotionMql.matches || document.visibilityState !== "visible") {
       stopSnow();
       return;
     }
@@ -298,33 +391,44 @@
     if (!ctx) return;
 
     const tick = () => {
-      if (!state.festiveMode || document.visibilityState !== "visible" || reducedMotionMql.matches) {
+      if (!isChristmasActive() || document.visibilityState !== "visible" || reducedMotionMql.matches) {
         state.snowRafId = null;
         return;
       }
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const isDark = document.documentElement.getAttribute("data-theme") === "night";
       ctx.clearRect(0, 0, w, h);
+
+      // Drift subtly follows the selected city's live wind speed & direction
+      const cur = state.data && state.data.current;
+      const windKmh = cur ? toNum(cur.wind_speed_10m, 6) : 6;
+      const windDeg = cur ? toNum(cur.wind_direction_10m, 270) : 270;
+      const windPush = clamp((windKmh / 24) * -Math.sin(windDeg * RAD), -1.8, 1.8);
+      if (state.snowGust > 0.02) state.snowGust *= 0.975;
+      else state.snowGust = 0;
 
       for (let i = 0; i < state.snowFlakes.length; i++) {
         const f = state.snowFlakes[i];
-        f.phase += 0.015;
-        f.y += f.vy;
-        f.x += f.vx + Math.sin(f.phase) * 0.35;
-        if (f.y > h + 6) {
-          f.y = -6;
+        f.phase += 0.016;
+        f.rot += f.vrot;
+        f.y += f.vy + state.snowGust * 0.45 * f.depth;
+        f.x += (f.vx + windPush + state.snowGust) * f.depth + Math.sin(f.phase) * 0.4;
+
+        if (f.y > h + 8) {
+          f.y = -8;
           f.x = Math.random() * w;
         }
-        if (f.x < -6) f.x = w + 6;
-        else if (f.x > w + 6) f.x = -6;
+        if (f.x < -8) f.x = w + 8;
+        else if (f.x > w + 8) f.x = -8;
 
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = isDark
-          ? `rgba(241, 245, 249, ${f.alpha.toFixed(2)})`
-          : `rgba(255, 255, 255, ${(f.alpha + 0.16).toFixed(2)})`;
-        ctx.fill();
+        if (f.crystal) {
+          drawSnowCrystal(ctx, f.x, f.y, f.r * 1.45, f.rot, f.alpha);
+        } else {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 251, 240, ${f.alpha.toFixed(2)})`;
+          ctx.fill();
+        }
       }
       state.snowRafId = requestAnimationFrame(tick);
     };
@@ -332,11 +436,15 @@
     state.snowRafId = requestAnimationFrame(tick);
   }
 
+  function triggerSnowGust() {
+    state.snowGust = 3.8;
+    playSleighChime();
+  }
+
   function triggerSleighFlyby(toastMessage) {
     if (toastMessage) showToast(toastMessage);
     if (!sleighEl || reducedMotionMql.matches) return;
     sleighEl.classList.remove("active");
-    // Force layout reflow so repeated triggers replay smoothly
     void sleighEl.offsetWidth;
     sleighEl.classList.add("active");
   }
@@ -347,26 +455,32 @@
     });
   }
 
-  function syncFestiveUI() {
-    document.documentElement.setAttribute("data-festive", state.festiveMode ? "true" : "false");
-    const showFooterToggle = state.festiveMode || isChristmasSeason() || state.festiveExplicit !== null;
-    if (festiveBtn && festiveDot) {
-      festiveBtn.classList.toggle("is-hidden", !showFooterToggle);
-      festiveDot.classList.toggle("is-hidden", !showFooterToggle);
-      festiveBtn.textContent = state.festiveMode ? "Festive: On" : "Festive: Off";
+  function activateChristmasTheme(toastMessage, withMusic = false) {
+    if (state.themeMode !== "christmas") {
+      state.prevThemeMode = state.themeMode;
+      state.themeMode = "christmas";
+      safeSet(KEYS.theme, "christmas");
     }
-    if (state.festiveMode) startSnow();
-    else stopSnow();
+    const cur = state.data && state.data.current;
+    applyTheme(cur ? cur.weather_code : 1, cur ? cur.is_day : 1, cur ? toNum(cur.temperature_2m, null) : null);
+    state.snowGust = 2.6;
+    if (withMusic) playJingleBells();
+    else playSleighChime();
+    if (toastMessage) showToast(toastMessage);
   }
 
-  function setFestiveMode(enabled, persist = true, toastMessage = "") {
-    state.festiveMode = Boolean(enabled);
-    if (persist) {
-      state.festiveExplicit = state.festiveMode ? "on" : "off";
-      safeSet(KEYS.festive, state.festiveExplicit);
+  function toggleChristmasTheme(onToast, offToast) {
+    if (isChristmasActive()) {
+      const restore = state.prevThemeMode && state.prevThemeMode !== "christmas" ? state.prevThemeMode : "night";
+      state.themeMode = restore;
+      safeSet(KEYS.theme, restore);
+      const cur = state.data && state.data.current;
+      applyTheme(cur ? cur.weather_code : 1, cur ? cur.is_day : 1, cur ? toNum(cur.temperature_2m, null) : null);
+      if (offToast) showToast(offToast);
+    } else {
+      activateChristmasTheme(onToast, false);
+      triggerSleighFlyby("");
     }
-    syncFestiveUI();
-    if (toastMessage) showToast(toastMessage);
   }
 
   function checkWhiteChristmas() {
@@ -384,9 +498,9 @@
       if (isSnowDay) {
         showToast(`White Christmas forecast for ${state.city.name}: snow expected (${fmtTemp(minC)} / ${fmtTemp(maxC)}).`);
       } else if (isFiniteNum(minC) && minC <= 2) {
-        showToast(`Chilly Christmas ahead (${fmtTemp(minC)} low) — frost is possible, snow is a maybe.`);
+        showToast(`Chilly Christmas ahead (${fmtTemp(minC)} low) — frost possible, snow is a maybe.`);
       } else {
-        showToast(`Christmas forecast: ${fmtTemp(minC)} / ${fmtTemp(maxC)} — looks cozy, not snowy.`);
+        showToast(`Christmas forecast: ${fmtTemp(minC)} / ${fmtTemp(maxC)} — cozy, not snowy.`);
       }
       return;
     }
@@ -395,6 +509,35 @@
       showToast(`Freezing at ${fmtTemp(curTemp, true)} — prime White Christmas territory.`);
     } else {
       showToast(`Currently ${fmtTemp(curTemp, true)} — snow machine required for a White Christmas.`);
+    }
+  }
+
+  function summonSleighWithRadar() {
+    const cur = state.data && state.data.current;
+    const dateIso = cur && typeof cur.time === "string" && cur.time.includes("T")
+      ? cur.time.split("T")[0]
+      : new Date().toISOString().slice(0, 10);
+    const [yy, mo, dd] = dateIso.split("-").map(Number);
+    const todayUtc = Date.UTC(yy, mo - 1, dd);
+    let xmasUtc = Date.UTC(yy, 11, 25);
+    if (todayUtc > xmasUtc) xmasUtc = Date.UTC(yy + 1, 11, 25);
+    const daysLeft = Math.round((xmasUtc - todayUtc) / DAY_MS);
+
+    const clouds = cur ? toNum(cur.cloud_cover, 0) : 0;
+    const windKmh = cur ? toNum(cur.wind_speed_10m, 0) : 0;
+    const skyNote = windKmh >= 35
+      ? "strong crosswinds — Rudolph on lead"
+      : clouds >= 70
+      ? "thick clouds — red nose beacon lit"
+      : "clear flight corridor";
+
+    playSleighChime();
+    if (daysLeft === 0) {
+      triggerSleighFlyby(`Merry Christmas! Sleigh over ${state.city.name}: ${skyNote}.`);
+    } else if (daysLeft === 1) {
+      triggerSleighFlyby(`Christmas Eve! Sleigh radar over ${state.city.name}: ${skyNote}.`);
+    } else {
+      triggerSleighFlyby(`${daysLeft} days to Christmas — sleigh conditions over ${state.city.name}: ${skyNote}.`);
     }
   }
 
@@ -859,12 +1002,14 @@
     if (resolved === "auto") {
       const isSnow = (code >= 71 && code <= 77) || (code >= 85 && code <= 86);
       const isRain = (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
-      if (isDay === 0) resolved = "night";
+      if (isChristmasEveOrDay()) resolved = "christmas";
+      else if (isDay === 0) resolved = "night";
       else if (isSnow || (isFiniteNum(tempC) && tempC <= 10)) resolved = "icy-day";
       else if (isRain) resolved = "rain";
       else resolved = "warm";
     }
 
+    state.resolvedTheme = resolved;
     document.documentElement.setAttribute("data-theme", resolved);
     safeSet(KEYS.lastTheme, resolved);
 
@@ -872,6 +1017,9 @@
     if (metaTheme && THEME_META_COLORS[resolved]) {
       metaTheme.setAttribute("content", THEME_META_COLORS[resolved]);
     }
+
+    if (resolved === "christmas") startSnow();
+    else stopSnow();
   }
 
   /* ------------------------------------------------------------------------
@@ -1510,7 +1658,7 @@
     searchResults.innerHTML = "";
     state.searchItems = [];
     if (chosen.isNorthPole) {
-      setFestiveMode(true, true, "");
+      activateChristmasTheme("", false);
       triggerSleighFlyby("Ho ho ho — live weather from Santa's Workshop (Arctic Circle).");
     }
     fetchWeather({
@@ -1823,8 +1971,8 @@
     applyLayoutMode();
   });
 
-  // Christmas Easter Egg Interactive Triggers
-  function bindMultiTap(node, targetCount, windowMs, onTrigger) {
+  // Christmas Easter Egg Triggers
+  function bindMultiTap(node, targetCount, windowMs, onTrigger, onSingleInChristmas = null) {
     if (!node) return;
     let count = 0;
     let timer = null;
@@ -1835,6 +1983,9 @@
         count = 0;
         onTrigger();
       } else {
+        if (onSingleInChristmas && isChristmasActive() && count === 1) {
+          onSingleInChristmas();
+        }
         timer = setTimeout(() => {
           count = 0;
         }, windowMs);
@@ -1842,36 +1993,34 @@
     });
   }
 
-  // 1) Tap the 3D Hero Weather Emblem 5x to toggle Festive Snowfall Mode
-  bindMultiTap(el("hero-emblem-trigger"), 5, 1600, () => {
-    const next = !state.festiveMode;
-    setFestiveMode(next, true, next ? "Festive snowfall activated. Happy Holidays." : "Festive mode turned off.");
-    if (next) triggerSleighFlyby("");
-  });
+  // 1) Tap Hero Emblem 5x to toggle full Christmas Theme (1 tap while in Christmas triggers Snow Globe Gust)
+  bindMultiTap(
+    el("hero-emblem-trigger"),
+    5,
+    1700,
+    () => toggleChristmasTheme("Christmas theme unlocked. Merry Christmas.", "Switched back from Christmas theme."),
+    triggerSnowGust
+  );
 
-  // 2) Tap the Moon 3x to summon Santa's Sleigh across the sky
-  bindMultiTap(el("moon-graphic"), 3, 1200, () => {
-    triggerSleighFlyby("Sleigh spotted crossing the lunar disk.");
-  });
+  // 2) Tap Moon 3x to launch Santa's Sleigh + live Christmas Countdown & Sleigh Flight Radar
+  bindMultiTap(el("moon-graphic"), 3, 1200, summonSleighWithRadar);
 
-  // 3) Tap the Hero Temperature 3x to check White Christmas odds
+  // 3) Tap Hero Temperature 3x for live White Christmas Forecast check
   bindMultiTap(el("hero-temp"), 3, 1200, checkWhiteChristmas);
 
-  // 4) Tap the Developer Avatar 3x inside the About Modal for a holiday greeting
+  // 4) Tap Desktop Brand Mark 3x to play crystalline Jingle Bells music box
+  bindMultiTap(el("brand-mark-trigger"), 3, 1200, () => {
+    playJingleBells();
+    showToast("Jingle bells — enjoy the holiday tune.");
+  });
+
+  // 5) Tap Developer Avatar 3x in About Modal for Santa hat + Christmas Theme + Sleigh
   const avatarRingEl = el("about-avatar-ring");
   bindMultiTap(avatarRingEl, 3, 1200, () => {
     if (avatarRingEl) avatarRingEl.classList.add("hat-active");
-    setFestiveMode(true, true, "Happy Holidays from Arnab (@MGXARNAB).");
+    activateChristmasTheme("Merry Christmas & Happy Holidays from Arnab (@MGXARNAB).", false);
     triggerSleighFlyby("");
   });
-
-  // Footer Festive Mode toggle
-  if (festiveBtn) {
-    festiveBtn.addEventListener("click", () => {
-      const next = !state.festiveMode;
-      setFestiveMode(next, true, next ? "Festive mode enabled." : "Festive mode disabled.");
-    });
-  }
 
   let resizeTimer = null;
   window.addEventListener("resize", () => {
@@ -1879,7 +2028,7 @@
     resizeTimer = setTimeout(() => {
       applyLayoutMode();
       if (state.data && state.multiView === "line") renderMultiday(state.data, false);
-      if (state.festiveMode) {
+      if (isChristmasActive()) {
         resizeSnowCanvas();
         seedSnowflakes();
       }
@@ -1889,7 +2038,10 @@
     finePointerMql.addEventListener("change", applyLayoutMode);
   }
   if (typeof reducedMotionMql.addEventListener === "function") {
-    reducedMotionMql.addEventListener("change", syncFestiveUI);
+    reducedMotionMql.addEventListener("change", () => {
+      if (isChristmasActive()) startSnow();
+      else stopSnow();
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -1987,21 +2139,42 @@
     } else if (e.key.toLowerCase() === "u" && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       el("unit-btn").click();
-    } else if (e.key.length === 1 && /^[a-z]$/i.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      state.keyBuffer = (state.keyBuffer + e.key.toLowerCase()).slice(-8);
-      if (state.keyBuffer.endsWith("sleigh")) {
-        state.keyBuffer = "";
-        triggerSleighFlyby("Reindeer radar active — sleigh incoming.");
-      } else if (
-        state.keyBuffer.endsWith("snow") ||
-        state.keyBuffer.endsWith("santa") ||
-        state.keyBuffer.endsWith("xmas") ||
-        state.keyBuffer.endsWith("hohoho")
-      ) {
-        state.keyBuffer = "";
-        const next = !state.festiveMode;
-        setFestiveMode(next, true, next ? "Ho ho ho — festive snowfall enabled." : "Festive snowfall paused.");
-        if (next) triggerSleighFlyby("");
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+      // Konami Code check (North Pole Overdrive)
+      const expected = KONAMI_SEQ[state.konamiIdx];
+      const pressed = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (pressed === expected) {
+        state.konamiIdx += 1;
+        if (state.konamiIdx === KONAMI_SEQ.length) {
+          state.konamiIdx = 0;
+          activateChristmasTheme("North Pole Overdrive unlocked — Merry Christmas!", true);
+          triggerSleighFlyby("");
+          state.snowGust = 4.5;
+          return;
+        }
+      } else {
+        state.konamiIdx = pressed === KONAMI_SEQ[0] ? 1 : 0;
+      }
+
+      // Secret holiday words (none contain R or U)
+      if (e.key.length === 1 && /^[a-z]$/i.test(e.key)) {
+        state.keyBuffer = (state.keyBuffer + e.key.toLowerCase()).slice(-8);
+        if (state.keyBuffer.endsWith("sleigh")) {
+          state.keyBuffer = "";
+          summonSleighWithRadar();
+        } else if (state.keyBuffer.endsWith("jingle")) {
+          state.keyBuffer = "";
+          playJingleBells();
+          showToast("Jingle bells — holiday music box playing.");
+        } else if (
+          state.keyBuffer.endsWith("snow") ||
+          state.keyBuffer.endsWith("santa") ||
+          state.keyBuffer.endsWith("xmas") ||
+          state.keyBuffer.endsWith("hohoho")
+        ) {
+          state.keyBuffer = "";
+          toggleChristmasTheme("Ho ho ho — Christmas theme activated.", "Christmas theme turned off.");
+        }
       }
     }
   });
@@ -2017,7 +2190,7 @@
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
-      if (state.festiveMode) startSnow();
+      if (isChristmasActive()) startSnow();
       if (
         state.fetchedAt &&
         Date.now() - state.fetchedAt > AUTO_REFRESH_MS &&
@@ -2036,8 +2209,6 @@
      ------------------------------------------------------------------------ */
   applyLayoutMode();
   syncMultidayModeUI();
-  state.festiveMode = state.festiveExplicit === "on" || (state.festiveExplicit !== "off" && isChristmasEveOrDay());
-  syncFestiveUI();
 
   const cached = loadCacheForCity(state.city);
   if (cached) {
@@ -2052,8 +2223,12 @@
     el("hero-unit-tag").textContent = state.unit === "fahrenheit" ? "F" : "C";
     const themeBtn = el("theme-btn");
     if (themeBtn) themeBtn.textContent = `Sky: ${THEME_LABELS[state.themeMode] || "Auto"}`;
+    const hydratedTheme = document.documentElement.getAttribute("data-theme") || "night";
+    state.resolvedTheme = hydratedTheme;
     if (state.themeMode !== "auto") {
       applyTheme(1, 0, null);
+    } else if (hydratedTheme === "christmas") {
+      startSnow();
     }
   }
 
