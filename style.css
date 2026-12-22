@@ -42,6 +42,7 @@ html[data-theme="night"] {
     0 18px 40px -12px rgba(2, 8, 23, 0.68),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.26);
   --dropdown-surface: rgba(12, 24, 48, 0.94);
+  --toast-bg: rgba(11, 24, 50, 0.8);
   --focus-ring: rgba(125, 211, 252, 0.85);
 }
 
@@ -86,6 +87,7 @@ html[data-theme="warm"] {
     0 4px 12px -2px rgba(78, 46, 36, 0.07),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
   --dropdown-surface: rgba(255, 250, 247, 0.96);
+  --toast-bg: rgba(44, 31, 27, 0.84);
   --focus-ring: #9a5241;
 }
 
@@ -128,6 +130,7 @@ html[data-theme="icy-day"] {
     0 18px 36px -12px rgba(12, 53, 84, 0.16),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.96);
   --dropdown-surface: rgba(242, 249, 255, 0.96);
+  --toast-bg: rgba(13, 34, 53, 0.84);
   --focus-ring: #0369a1;
 }
 
@@ -170,6 +173,7 @@ html[data-theme="rain"] {
     0 18px 34px -12px rgba(15, 23, 42, 0.17),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.92);
   --dropdown-surface: rgba(241, 245, 249, 0.96);
+  --toast-bg: rgba(24, 34, 48, 0.84);
   --focus-ring: #334155;
 }
 
@@ -212,6 +216,7 @@ html[data-theme="christmas"] {
     0 20px 42px -12px rgba(2, 12, 9, 0.74),
     inset 0 1px 0 0 rgba(253, 230, 138, 0.34);
   --dropdown-surface: rgba(8, 25, 20, 0.96);
+  --toast-bg: rgba(7, 26, 20, 0.86);
   --focus-ring: rgba(251, 191, 36, 0.9);
 }
 
@@ -1378,6 +1383,13 @@ html[data-device="desktop"] .hero-section {
 /* Moon Phase */
 .moon-card {
   display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.moon-main {
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
@@ -1422,19 +1434,124 @@ html[data-device="desktop"] .hero-section {
   color: var(--text-primary);
 }
 
-.moon-graphic {
+.moon-stage {
+  position: relative;
   width: 90px;
   height: 90px;
   flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.moon-stage.sleigh-lit {
+  box-shadow: 0 0 22px -2px rgba(251, 191, 36, 0.45);
+}
+
+.moon-graphic {
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .moon-svg {
-  width: 90px;
-  height: 90px;
+  width: 100%;
+  height: 100%;
   filter: drop-shadow(0 6px 18px rgba(148, 163, 184, 0.25));
+}
+
+.moon-sleigh-pass {
+  display: none;
+  position: absolute;
+  top: 34%;
+  left: 0;
+  color: #071124;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-64px, 8px, 0);
+}
+
+.moon-sleigh-pass.active {
+  display: block;
+  animation: moonSleighCross 2.4s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+
+@keyframes moonSleighCross {
+  0% { opacity: 0; transform: translate3d(-60px, 10px, 0) rotate(-7deg); }
+  16% { opacity: 0.92; }
+  84% { opacity: 0.92; }
+  100% { opacity: 0; transform: translate3d(96px, -10px, 0) rotate(-3deg); }
+}
+
+.moon-radar {
+  padding-top: 10px;
+  border-top: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.moon-radar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.moon-radar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.moon-radar-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  flex-shrink: 0;
+}
+
+.moon-radar-title {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.moon-radar-close {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-subtle);
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.moon-radar-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.radar-pill {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border);
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* --------------------------------------------------------------------------
@@ -1483,30 +1600,47 @@ html[data-device="desktop"] .hero-section {
 .toast-banner {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: 20px;
   z-index: 120;
-  max-width: calc(100vw - 32px);
-  padding: 10px 18px;
-  border-radius: 999px;
-  background: var(--dropdown-surface);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border: 1px solid var(--glass-border-top);
-  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.34);
-  color: var(--text-primary);
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(320px, calc(100vw - 28px));
+  padding: 9px 14px;
+  border-radius: 16px;
+  background: var(--toast-bg);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  font-size: 12.5px;
   font-weight: 500;
+  line-height: 1.35;
   opacity: 0;
   visibility: hidden;
-  transform: translate(-50%, 14px);
-  transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+  transform: translate(-50%, 10px) scale(0.97);
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
   pointer-events: none;
 }
 
 .toast-banner.show {
   opacity: 1;
   visibility: visible;
-  transform: translate(-50%, 0);
+  transform: translate(-50%, 0) scale(1);
+}
+
+.toast-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  flex-shrink: 0;
+}
+
+.toast-text {
+  min-width: 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -1721,23 +1855,21 @@ html[data-device="desktop"] .hero-section {
 }
 
 /* --------------------------------------------------------------------------
-   Christmas Theme Components & Easter Egg Animations
+   Hidden Christmas Easter Egg Layers (Zero Idle Cost, Zero Visual Giveaways)
    -------------------------------------------------------------------------- */
 .xmas-garland {
+  display: none;
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: 18px;
+  height: 16px;
   z-index: 24;
   pointer-events: none;
-  display: flex;
   align-items: flex-start;
   justify-content: space-around;
-  padding: 0 12px;
-  opacity: 0;
-  transform: translateY(-10px);
-  transition: opacity 0.45s ease, transform 0.45s ease;
+  padding: 0 14px;
+  contain: layout style;
 }
 
 .xmas-garland::before {
@@ -1747,101 +1879,105 @@ html[data-device="desktop"] .hero-section {
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(253, 230, 138, 0.35), transparent);
+  background: linear-gradient(90deg, transparent, rgba(253, 230, 138, 0.34), transparent);
 }
 
 html[data-theme="christmas"] .xmas-garland {
-  opacity: 1;
-  transform: translateY(0);
+  display: flex;
 }
 
 .xmas-bulb {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   margin-top: 3px;
-  animation: xmasTwinkle 3.2s ease-in-out infinite;
+  animation: xmasTwinkle 3.4s ease-in-out infinite;
 }
 
 .xmas-bulb:nth-child(even) {
   margin-top: 6px;
-  animation-duration: 2.6s;
-  animation-delay: -1.1s;
+  animation-duration: 2.8s;
+  animation-delay: -1.2s;
 }
 
 .xmas-bulb:nth-child(3n) {
-  animation-delay: -2.1s;
+  animation-delay: -2.2s;
+}
+
+html[data-device="mobile"] .xmas-bulb:nth-child(n+9) {
+  display: none;
 }
 
 .bulb-gold {
   background: #fde68a;
-  box-shadow: 0 0 10px 2px rgba(251, 191, 36, 0.65);
+  box-shadow: 0 0 8px 1.5px rgba(251, 191, 36, 0.58);
 }
 
 .bulb-ruby {
   background: #fca5a5;
-  box-shadow: 0 0 10px 2px rgba(239, 68, 68, 0.62);
+  box-shadow: 0 0 8px 1.5px rgba(239, 68, 68, 0.54);
 }
 
 .bulb-pine {
   background: #6ee7b7;
-  box-shadow: 0 0 10px 2px rgba(16, 185, 129, 0.62);
+  box-shadow: 0 0 8px 1.5px rgba(16, 185, 129, 0.54);
 }
 
 .bulb-ice {
   background: #bae6fd;
-  box-shadow: 0 0 10px 2px rgba(56, 189, 248, 0.62);
+  box-shadow: 0 0 8px 1.5px rgba(56, 189, 248, 0.54);
 }
 
 @keyframes xmasTwinkle {
-  0%, 100% { opacity: 0.45; transform: scale(0.92); }
-  50% { opacity: 1; transform: scale(1.12); }
+  0%, 100% { opacity: 0.42; }
+  50% { opacity: 1; }
 }
 
 .snow-canvas {
+  display: none;
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
   z-index: 25;
-  opacity: 0;
-  transition: opacity 0.6s ease;
 }
 
 html[data-theme="christmas"] .snow-canvas {
-  opacity: 1;
+  display: block;
 }
 
 .sleigh-flyby {
+  display: none;
   position: fixed;
-  top: 72px;
+  top: 15vh;
   left: 0;
-  z-index: 28;
+  z-index: 75;
   pointer-events: none;
   color: var(--text-primary);
   opacity: 0;
   transform: translate3d(-220px, 24px, 0);
-  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.28));
 }
 
 .sleigh-flyby.active {
-  animation: sleighGlide 5.6s cubic-bezier(0.25, 0.45, 0.45, 0.94) forwards;
+  display: block;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.28));
+  animation: sleighGlide 4.8s cubic-bezier(0.25, 0.45, 0.45, 0.94) forwards;
 }
 
 @keyframes sleighGlide {
   0% {
     opacity: 0;
-    transform: translate3d(-220px, 28px, 0) rotate(-3deg);
+    transform: translate3d(-220px, 22px, 0) rotate(-3deg);
   }
-  10% {
-    opacity: 0.92;
+  12% {
+    opacity: 0.94;
   }
   50% {
     transform: translate3d(48vw, -16px, 0) rotate(-1deg);
   }
-  90% {
-    opacity: 0.92;
+  88% {
+    opacity: 0.94;
   }
   100% {
     opacity: 0;
@@ -1849,16 +1985,16 @@ html[data-theme="christmas"] .snow-canvas {
   }
 }
 
-.brand-mark,
-.hero-emblem-wrap,
-.hero-temp,
-.moon-graphic,
-.about-avatar-ring {
-  cursor: pointer;
-}
-
 .hero-emblem-wrap {
   position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-emblem-wrap.tap-pop,
+.moon-stage.tap-pop {
+  transform: scale(0.93);
 }
 
 .hero-emblem-inner {
@@ -1878,37 +2014,13 @@ html[data-theme="christmas"] .snow-canvas {
   pointer-events: none;
   opacity: 0;
   transform: rotate(16deg) scale(0.75) translateY(-6px);
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.26));
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.24));
   transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html[data-theme="christmas"] .hero-santa-hat {
   opacity: 1;
   transform: rotate(16deg) scale(1) translateY(0);
-}
-
-.about-profile {
-  padding-top: 6px;
-}
-
-.avatar-santa-hat {
-  position: absolute;
-  top: -16px;
-  right: -5px;
-  width: 38px;
-  height: 29px;
-  z-index: 3;
-  pointer-events: none;
-  opacity: 0;
-  transform: rotate(18deg) scale(0.7);
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.28));
-  transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html[data-theme="christmas"] .avatar-santa-hat,
-.about-avatar-ring.hat-active .avatar-santa-hat {
-  opacity: 1;
-  transform: rotate(18deg) scale(1);
 }
 
 .festive-day-label {
@@ -1924,6 +2036,7 @@ html[data-theme="christmas"] .avatar-santa-hat,
   vertical-align: -1px;
   color: var(--accent);
 }
+
 
 /* ==========================================================================
    DESKTOP AUTO-DETECTED BENTO DASHBOARD (html[data-device="desktop"])
@@ -2086,8 +2199,7 @@ html[data-device="desktop"] .celestial-row {
   gap: 16px;
 }
 
-html[data-device="desktop"] .moon-graphic,
-html[data-device="desktop"] .moon-svg {
+html[data-device="desktop"] .moon-stage {
   width: 102px;
   height: 102px;
 }
@@ -2184,7 +2296,8 @@ html[data-device="desktop"] .about-sheet {
   }
 
   .snow-canvas,
-  .sleigh-flyby {
+  .sleigh-flyby,
+  .moon-sleigh-pass {
     display: none !important;
   }
 

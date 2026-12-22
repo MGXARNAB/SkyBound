@@ -31,17 +31,15 @@
         );
         document.documentElement.setAttribute("data-device", isDesktop ? "desktop" : "mobile");
 
+        var metaColors = { night: "#071124", warm: "#f5ddd2", "icy-day": "#d2ebfc", rain: "#cbd5e1" };
         var savedTheme = localStorage.getItem("skybound_v3_theme") || localStorage.getItem("skybound_v2_theme") || "auto";
+        if (savedTheme !== "auto" && !metaColors[savedTheme]) savedTheme = "auto";
         var lastResolved = localStorage.getItem("skybound_v3_last_theme");
-        var nowDt = new Date();
-        var isXmasDays = nowDt.getMonth() === 11 && (nowDt.getDate() === 24 || nowDt.getDate() === 25);
-        var initialTheme = savedTheme === "auto" ? (isXmasDays ? "christmas" : (lastResolved || "night")) : savedTheme;
-        var metaColors = { night: "#071124", warm: "#f5ddd2", "icy-day": "#d2ebfc", rain: "#cbd5e1", christmas: "#05120f" };
-        if (metaColors[initialTheme]) {
-          document.documentElement.setAttribute("data-theme", initialTheme);
-          var metaEl = document.getElementById("meta-theme-color");
-          if (metaEl) metaEl.setAttribute("content", metaColors[initialTheme]);
-        }
+        if (!metaColors[lastResolved]) lastResolved = "night";
+        var initialTheme = savedTheme === "auto" ? lastResolved : savedTheme;
+        document.documentElement.setAttribute("data-theme", initialTheme);
+        var metaEl = document.getElementById("meta-theme-color");
+        if (metaEl) metaEl.setAttribute("content", metaColors[initialTheme]);
       } catch (_) {}
     })();
   </script>
@@ -57,7 +55,7 @@
     <div class="sky-orb sky-orb-3"></div>
   </div>
 
-  <!-- Christmas Theme Garland (visible only in Christmas theme) -->
+  <!-- Hidden Christmas Theme Layers (display: none until unlocked) -->
   <div class="xmas-garland" aria-hidden="true">
     <span class="xmas-bulb bulb-gold"></span>
     <span class="xmas-bulb bulb-ruby"></span>
@@ -72,11 +70,7 @@
     <span class="xmas-bulb bulb-pine"></span>
     <span class="xmas-bulb bulb-ice"></span>
   </div>
-
-  <!-- Wind-Reactive Snowfall Canvas -->
   <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
-
-  <!-- Sleigh Flyby Silhouette -->
   <div id="sleigh-flyby" class="sleigh-flyby" aria-hidden="true">
     <svg width="168" height="44" viewBox="0 0 168 44" fill="none">
       <path d="M2 27 Q 22 23 44 26" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.3" stroke-dasharray="2 4" stroke-linecap="round"/>
@@ -109,7 +103,7 @@
     <!-- Compact Soft-Glass Control Bar -->
     <header class="topbar">
       <div class="desktop-brand" aria-label="SkyBound Weather">
-        <span id="brand-mark-trigger" class="brand-mark" aria-hidden="true">
+        <span class="brand-mark" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
             <circle cx="10" cy="10" r="5" fill="#f59f00"/>
             <path d="M9.5 18H17.5C19.4 18 21 16.4 21 14.5C21 12.7 19.7 11.3 18 11.1C17.5 8.8 15.5 7 13 7C10.7 7 8.8 8.6 8.3 10.8C6.9 11 5.8 12.2 5.8 13.7C5.8 16.1 7.4 18 9.5 18Z" fill="currentColor" fill-opacity="0.92"/>
@@ -520,17 +514,55 @@
 
         <!-- Moon Phase Card -->
         <section class="soft-card moon-card" aria-label="Moon phase">
-          <div class="moon-copy">
-            <div id="val-moon-phase" class="moon-phase-title">Loading…</div>
-            <div id="sub-moon-illum" class="moon-illum-sub">-- illuminated</div>
-            <div class="moon-times-grid">
-              <span class="moon-time-label">Moonset</span>
-              <span id="val-moonset" class="moon-time-val">--:--</span>
-              <span class="moon-time-label">Moonrise</span>
-              <span id="val-moonrise" class="moon-time-val">--:--</span>
+          <div class="moon-main">
+            <div class="moon-copy">
+              <div id="val-moon-phase" class="moon-phase-title">Loading…</div>
+              <div id="sub-moon-illum" class="moon-illum-sub">-- illuminated</div>
+              <div class="moon-times-grid">
+                <span class="moon-time-label">Moonset</span>
+                <span id="val-moonset" class="moon-time-val">--:--</span>
+                <span class="moon-time-label">Moonrise</span>
+                <span id="val-moonrise" class="moon-time-val">--:--</span>
+              </div>
+            </div>
+            <div id="moon-stage" class="moon-stage" aria-hidden="true">
+              <div id="moon-graphic" class="moon-graphic"></div>
+              <div id="moon-sleigh-pass" class="moon-sleigh-pass">
+                <svg width="56" height="18" viewBox="0 0 168 44" fill="none">
+                  <path d="M40 34 C46 37 64 37 74 33 C77 32 79 30 79 28" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M44 23 C45 28 50 30 60 30 L72 30 C75 30 78 27 77 23 L70 23 C68 25 65 26 61 26 L53 26 C49 26 47 24 44 23 Z" fill="currentColor"/>
+                  <circle cx="54" cy="21" r="4.2" fill="currentColor"/>
+                  <circle cx="63" cy="18.5" r="3" fill="currentColor"/>
+                  <path d="M72 24 C90 23 114 20 152 17" stroke="currentColor" stroke-width="1.3" fill="none"/>
+                  <g transform="translate(103, 14)">
+                    <ellipse cx="12" cy="11" rx="7" ry="3.2" fill="currentColor"/>
+                    <path d="M17 9 L21 4 L24 5.5 L20.5 10.5 Z" fill="currentColor"/>
+                    <path d="M7 13 L4 19 M10 13 L9 19 M15 13 L18 18 M17 13 L21 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                  </g>
+                  <g transform="translate(136, 11)">
+                    <ellipse cx="12" cy="11" rx="7.2" ry="3.2" fill="currentColor"/>
+                    <path d="M17 9 L21 4 L24.5 5.6 L20.5 10.5 Z" fill="currentColor"/>
+                    <path d="M7 13 L4 19 M10 13 L9 19 M15 13 L18 18 M17 13 L21 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    <circle cx="25.2" cy="5.8" r="2.6" fill="#ef4444"/>
+                  </g>
+                </svg>
+              </div>
             </div>
           </div>
-          <div id="moon-graphic" class="moon-graphic" aria-hidden="true"></div>
+
+          <div id="moon-radar" class="moon-radar is-hidden" aria-live="polite">
+            <div class="moon-radar-row">
+              <div class="moon-radar-left">
+                <span class="moon-radar-dot" aria-hidden="true"></span>
+                <span id="radar-countdown" class="moon-radar-title">Sleigh radar</span>
+              </div>
+              <button id="moon-radar-close" type="button" class="moon-radar-close" aria-label="Close sleigh radar">&times;</button>
+            </div>
+            <div class="moon-radar-pills">
+              <span id="radar-corridor" class="radar-pill">--</span>
+              <span id="radar-telemetry" class="radar-pill">--</span>
+            </div>
+          </div>
         </section>
 
       </div>
@@ -548,7 +580,10 @@
   </main>
 
   <!-- Toast Notification -->
-  <div id="toast" class="toast-banner" role="status" aria-live="polite"></div>
+  <div id="toast" class="toast-banner" role="status" aria-live="polite">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toast-text" class="toast-text"></span>
+  </div>
 
   <!-- About Developer Modal -->
   <div id="about-overlay" class="about-overlay" role="dialog" aria-modal="true" aria-labelledby="about-modal-title" aria-hidden="true">
@@ -565,13 +600,7 @@
       </div>
 
       <div class="about-profile">
-        <div id="about-avatar-ring" class="about-avatar-ring">
-          <svg class="avatar-santa-hat" viewBox="0 0 64 48" fill="none" aria-hidden="true">
-            <path d="M12 36 C16 14 34 6 52 14 C46 18 44 26 45 36 Z" fill="#b91c1c"/>
-            <path d="M12 36 C18 20 33 13 47 16 C40 20 38 28 39 36 Z" fill="#ef4444"/>
-            <rect x="8" y="33" width="40" height="9.5" rx="4.75" fill="#f8fafc"/>
-            <circle cx="53" cy="15.5" r="5" fill="#f8fafc"/>
-          </svg>
+        <div class="about-avatar-ring">
           <img
             id="about-avatar-img"
             class="about-avatar"
