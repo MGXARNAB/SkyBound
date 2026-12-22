@@ -1,78 +1,106 @@
 <div align="center">
 
-# SkyBound
+<h1>SkyBound</h1>
 
-**A zero-dependency, hardware-accelerated Frosted Glass weather web app powered by Open-Meteo.**
+<p>Soft-glass weather dashboard powered by Open-Meteo with live air quality, lunar tracking, and automatic mobile and desktop layouts.</p>
 
 <p>
-  <img src="https://img.shields.io/badge/Version-v1.1.0-8c4f43?style=flat-square" alt="Version v1.1.0" />
-  <img src="https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white" alt="HTML5" />
-  <img src="https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white" alt="CSS3" />
-  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript" />
-  <img src="https://img.shields.io/badge/API-Open--Meteo-38bdf8?style=flat-square" alt="Open-Meteo API" />
-  <img src="https://img.shields.io/badge/License-MIT-black?style=flat-square" alt="MIT License" />
+  <a href="https://mgxarnab.github.io/SkyBound/">
+    <img src="https://img.shields.io/badge/Launch_SkyBound-0ea5e9?style=for-the-badge&logo=githubpages&logoColor=white" alt="Launch SkyBound" />
+  </a>
 </p>
 
 <p>
-  <a href="https://mgxarnab.github.io/SkyBound/"><strong>Live Demo</strong></a> ·
-  <a href="https://github.com/MGXARNAB/SkyBound/issues">Report Bug</a>
+  <a href="#changelog">
+    <img src="https://img.shields.io/badge/Version-2.0.0-b91c1c?style=flat-square&labelColor=0a221c" alt="Version 2.0.0" />
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-22c55e?style=flat-square&labelColor=0f172a" alt="MIT License" />
+  </a>
+</p>
+
+<p>
+  <a href="#features">Features</a> &middot;
+  <a href="#themes">Themes</a> &middot;
+  <a href="#keyboard-shortcuts">Shortcuts</a> &middot;
+  <a href="#usage">Usage</a> &middot;
+  <a href="#changelog">Changelog</a>
 </p>
 
 </div>
 
----
+> [!NOTE]
+> **Christmas is here.** SkyBound `v2.0.0` introduces the new Christmas theme and hidden holiday Easter eggs across the app. Wishing everyone a Merry Christmas.
 
-## Preview
+## Tech Stack
 
-<div align="center">
-  <img src="assets/preview.png" alt="SkyBound Preview 1" width="22%" />
-  <img src="assets/preview-2.png" alt="SkyBound Preview 2" width="22%" />
-  <img src="assets/preview-3.png" alt="SkyBound Preview 3" width="22%" />
-  <img src="assets/preview-4.png" alt="SkyBound Preview 4" width="22%" />
-</div>
+<p>
+  <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5" />
+  <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3" />
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=111827" alt="JavaScript" />
+  <img src="https://img.shields.io/badge/Open--Meteo_API-0284c7?style=for-the-badge&logo=icloud&logoColor=white" alt="Open-Meteo API" />
+  <img src="https://img.shields.io/badge/Zero_Dependencies-10b981?style=for-the-badge&labelColor=0f172a" alt="Zero Dependencies" />
+</p>
 
 ## Features
 
-- **Adaptive Frosted Glass UI** — Auto-switches between a mobile stack and a 2-column desktop Bento dashboard with dynamic sky themes (*Warm, Icy Day, Rain, Night*).
-- **Live Forecasts** — Smooth 24-hour temperature curve and 7-day temperature range outlook.
-- **Atmospheric Telemetry** — Feels Like, UV Index, Humidity, Wind Compass, Pressure, Visibility, Sunrise/Sunset arc, and Dew Point.
-- **Fast Controls** — Global city autocomplete, one-tap GPS, `°C`/`°F` toggle, and desktop keyboard shortcuts (`/`, `Ctrl+K`, `U`, `R`, `Esc`).
+- **Adaptive Soft-Glass UI:** Automatically switches between a vertical mobile stack and a 2-column desktop bento dashboard (`Auto`, `Desktop`, `Mobile`).
+- **Five Reactive Sky Themes:** `Night`, `Warm`, `Icy Day`, `Rain`, and the new `Christmas` theme with pre-paint hydration and zero flash on load.
+- **24-Hour Forecast:** Scrollable timeline with weather icons, precipitation probabilities, smooth SVG trend curve, and desktop wheel/drag controls.
+- **Multi-Day Forecast (`Line` / `List`):** Toggle between dual high/low temperature curves and range bars, plus an expandable daily breakdown.
+- **Live Air Quality:** Real-time US AQI score, EPA guidance, spectrum bar, and expandable `PM2.5`, `PM10`, `O3`, `NO2`, `SO2`, and `CO` breakdown.
+- **9-Tile Telemetry Grid:** UV index, feels like, humidity, wind direction with compass, pressure, visibility, dew point, cloud cover, and rain probability.
+- **Solar & Lunar Tracking:** Daylight progress arc with sunrise/sunset times alongside timezone-accurate moon illumination, phase disk, moonrise, and moonset.
+- **Resilient & Fast:** Cache-first repeat loads, parallel weather and AQI fetching, race-free GPS lookup, visibility-aware auto-refresh, and `prefers-reduced-motion` support.
 
-## Changelog
+## Keyboard Shortcuts
 
-### `v1.1.0`
-- **Desktop Mode & Auto-Detection** — Added Dekstop UI. Adaptive 2-column desktop Bento dashboard with instant pre-paint detection and a `View: Auto` footer toggle.
-- **Desktop Navigation** — Added keyboard shortcuts (`/` or `Ctrl+K` search, `U` units, `R` refresh, `Esc` close) plus wheel, drag, and button scrolling for hourly forecasts.
-- **Bug Fixes & Polish** — Added dedicated snow, fog, storm, and night icons; fixed solar arc alignment; persisted sky themes; added offline/GPS toast alerts; and escaped search results.
+| Shortcut | Action |
+| :--- | :--- |
+| <kbd>/</kbd> or <kbd>Ctrl</kbd> + <kbd>K</kbd> | Open city search |
+| <kbd>U</kbd> | Switch between `°C` and `°F` |
+| <kbd>R</kbd> | Refresh live weather and AQI |
+| <kbd>Esc</kbd> | Close search popover or modal |
 
-### `v1.0.0`
-- Initial release with mobile Frosted Glass UI, live Open-Meteo forecasts, 8 metric widgets, and GPS/city search.
+## Usage
 
-## How to Use
+Launch the app directly in your browser — no installation or API key required:
 
-1. Open **[SkyBound Live](https://mgxarnab.github.io/SkyBound/)** in any browser—no installation required.
-2. Click the **location pill** (or press `/` on desktop) to search any city, or tap the **GPS icon** for your current location.
-3. Use the top bar to switch `°C`/`°F`, refresh data, or open **About Developer** (`i`).
-4. Click **View: Auto** or **Sky: Auto** in the footer to manually switch layouts or sky themes.
+<p>
+  <a href="https://mgxarnab.github.io/SkyBound/">
+    <img src="https://img.shields.io/badge/Launch_SkyBound-0ea5e9?style=for-the-badge&logo=githubpages&logoColor=white" alt="Launch SkyBound" />
+  </a>
+</p>
 
-## Repository Structure
+<details>
+<summary><strong>Repository Structure</strong></summary>
 
 ```text
 SkyBound/
-├── assets/
-│   ├── preview.png
-│   ├── preview-2.png
-│   ├── preview-3.png
-│   └── preview-4.png
-├── index.html      # Adaptive layout and About Developer modal
-├── style.css       # Frosted Glass design system, themes, and desktop Bento grid
-├── script.js       # Open-Meteo telemetry, auto-detection, and shortcuts
-├── LICENSE         # MIT License
-└── README.md       # Project documentation
+├── index.html   # Layout markup, inline favicon, pre-paint layout & theme hydration
+├── style.css    # Soft-glass design tokens, 5 themes, responsive mobile & desktop grids
+├── script.js    # Open-Meteo weather & AQI client, moon math, charts, Easter eggs
+├── README.md    # Documentation and release notes
+└── LICENSE      # MIT License
 ```
+
+</details>
+
+## Changelog
+
+### v2.0.0 — Christmas Update
+
+Christmas is here!
+
+- Added the new **Christmas** theme.
+- Added hidden Christmas **Easter eggs** throughout the app.
+
+Wishing everyone a Merry Christmas!
 
 ---
 
 <div align="center">
-  Built by <a href="https://github.com/MGXARNAB">@MGXARNAB</a> · Licensed under the <a href="LICENSE">MIT License</a>
+
+<p><sub>Version 2.0.0 &middot; Released under the <a href="LICENSE">MIT License</a> &middot; Weather and air quality data provided by <a href="https://open-meteo.com/">Open-Meteo</a></sub></p>
+
 </div>
