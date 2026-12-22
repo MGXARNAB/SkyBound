@@ -20,8 +20,8 @@
 </p>
 
 <p>
+  <a href="#preview">Preview</a> &middot;
   <a href="#features">Features</a> &middot;
-  <a href="#themes">Themes</a> &middot;
   <a href="#keyboard-shortcuts">Shortcuts</a> &middot;
   <a href="#usage">Usage</a> &middot;
   <a href="#changelog">Changelog</a>
@@ -31,6 +31,20 @@
 
 > [!NOTE]
 > **Christmas is here.** SkyBound `v2.0.0` introduces the new Christmas theme and hidden holiday Easter eggs across the app. Wishing everyone a Merry Christmas.
+
+## Preview
+
+<p align="center">
+  <img src="assets/preview.png" alt="SkyBound Preview 1" width="48%" />
+  &nbsp;
+  <img src="assets/preview-2.png" alt="SkyBound Preview 2" width="48%" />
+</p>
+
+<p align="center">
+  <img src="assets/preview-3.png" alt="SkyBound Preview 3" width="48%" />
+  &nbsp;
+  <img src="assets/preview-4.png" alt="SkyBound Preview 4" width="48%" />
+</p>
 
 ## Tech Stack
 
@@ -77,6 +91,11 @@ Launch the app directly in your browser — no installation or API key required:
 
 ```text
 SkyBound/
+├── assets/
+│   ├── preview.png
+│   ├── preview-2.png
+│   ├── preview-3.png
+│   └── preview-4.png
 ├── index.html   # Layout markup, inline favicon, pre-paint layout & theme hydration
 ├── style.css    # Soft-glass design tokens, 5 themes, responsive mobile & desktop grids
 ├── script.js    # Open-Meteo weather & AQI client, moon math, charts, Easter eggs
